@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Yumantra Kundli Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font: 12px 'Times New Roman', Times, serif; color: #1a1a1a; line-height: 1.4; margin: 0; padding: 0; background-color: #fff; }
+    
+    /* Page Layout */
+    .page { page-break-after: always; width: 100%; min-height: 255mm; padding: 15px; position: relative; }
+    .page:last-child { page-break-after: auto; }
+
+    /* Typography */
+    h1 { font-size: 24px; color: #d35400; text-align: center; margin: 10px 0; font-weight: bold; }
+    h2 { font-size: 16px; color: #000; border-bottom: 2px solid #d35400; padding-bottom: 4px; margin: 15px 0 10px 0; font-weight: bold; page-break-after: avoid; }
+    h3 { font-size: 13px; color: #000; margin: 10px 0 5px 0; font-weight: bold; page-break-after: avoid; }
+    h4 { font-size: 12px; color: #d35400; margin: 10px 0 5px 0; font-weight: bold; page-break-after: avoid; }
+    p { text-align: justify; margin: 0 0 8px 0; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.5px; page-break-inside: avoid; }
+    .long-table { page-break-inside: auto; }
+    .long-table tr { page-break-inside: avoid; page-break-after: auto; }
+    th, td { border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: middle; }
+    th { background-color: #e6e6e6; font-weight: bold; }
+    
+    /* Cover Page */
+    .cover-page {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 250mm; text-align: center;
+      background-image: radial-gradient(circle, #fff9e6 0%, #ffffff 100%);
+      border: 5px double #d35400; padding: 40px;
+    }
+    .cover-title { font-size: 36px; color: #c0392b; margin-bottom: 10px; font-weight: bold; }
+    .cover-subtitle { font-size: 18px; color: #2c3e50; margin-bottom: 50px; }
+    .cover-details { font-size: 16px; text-align: left; margin: 0 auto; width: 350px; }
+    .cover-details div { margin-bottom: 10px; border-bottom: 1px dashed #999; padding-bottom: 5px; }
+    .cover-details strong { color: #d35400; width: 140px; display: inline-block; }
+
+    /* Layouts */
+    .chart-grid { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin: 10px 0; }
+    .chart-box { width: 48%; text-align: center; page-break-inside: avoid; }
+    .chart-box svg { border: 2px solid #000; background: #fff; width: 100%; height: auto; max-width: 350px; }
+    .chart-title { font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #000; text-align: center; }
+    .two-col { display: flex; gap: 15px; }
+    .two-col > div { flex: 1; }
+
+    /* Status Boxes */
+    .status-box {
+      padding: 10px; background-color: #e8f4f8; border-left: 4px solid #3498db;
+      margin-bottom: 15px; font-weight: bold;
+    }
+    .status-box.success { background-color: #eafaf1; border-left: 4px solid #27ae60; color: #1e8449; }
+    .status-box.warning { background-color: #fdedec; border-left: 4px solid #c0392b; color: #922b21; }
+
+    .disclaimer-box { 
+      margin-top: 15px; padding: 10px; background-color: #fff3cd; 
+      border-left: 4px solid #ffc107; font-size: 11px; font-style: italic; 
+    }
+    
+    /* Dasha Specific */
+    .dasha-item { margin-bottom: 15px; page-break-inside: avoid; }
+    .dasha-header { font-weight: bold; font-size: 12px; color: #c0392b; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PAGE 1: COVER PAGE ================= -->
+  <div class="page">
+    <div class="cover-page">
+      <h1 class="cover-title">Yumantra</h1>
+      <div class="cover-subtitle">World's No. 1 Vedic Astrology Portal & App</div>
+      <div class="cover-details" id="coverDetails"></div>
+    </div>
+  </div>
+
+  <!-- ================= PAGE 2: BASIC DETAILS & CHAKRAS ================= -->
+  <div class="page">
+    <h2>Basic Birth Details</h2>
+    <div class="two-col" style="margin-bottom: 20px;">
+        <div id="birthDetailsCol1"></div>
+        <div id="birthDetailsCol2"></div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h2>Avakahada Chakra</h2>
+        <table id="avakahadaTable"></table>
+      </div>
+      <div>
+        <h2>Favourable Points</h2>
+        <table id="favourableTable"></table>
+      </div>
+    </div>
+
+    <h2>Ghatak (Malefic)</h2>
+    <div class="two-col">
+      <div>
+        <table id="ghatakTable1"></table>
+      </div>
+      <div>
+        <table id="ghatakTable2"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PAGE 3: CHARTS & CHALIT ================= -->
+  <div class="page">
+    <h2>Lagna Chart</h2>
+    <div class="chart-grid">
+      <div class="chart-box">
+        <svg id="lagnaChartSvg" viewBox="0 0 400 400"></svg>
+        <div class="chart-title">Lagna Chart (D-1)</div>
+      </div>
+      <div class="chart-box">
+        <svg id="chandraChartSvg" viewBox="0 0 400 400"></svg>
+        <div class="chart-title">Chandra Chart</div>
+      </div>
+    </div>
+
+    <h2>Navamsha Chart (D-9)</h2>
+    <div class="chart-grid">
+      <div class="chart-box">
+        <svg id="navamshaChartSvg" viewBox="0 0 400 400"></svg>
+        <div class="chart-title">D-9 Navamsha</div>
+      </div>
+    </div>
+
+    <h2>Chalit Table (Bhava Cusp Summary)</h2>
+    <div id="chalitContainer"></div>
+  </div>
+
+  <!-- ================= PAGE 4: DASHA & DOSHAS ================= -->
+  <div class="page">
+    <h2>Vimshottari Dasha Timeline</h2>
+    <div id="vimshottariContainer"></div>
+
+    <h2>Manglik Dosh Report</h2>
+    <div id="manglikVerdict" style="font-size: 14px; font-weight: bold; color: #c0392b; margin-bottom: 10px;"></div>
+    <div id="manglikSummary" style="margin-bottom: 15px;"></div>
+    <div id="manglikDetailedAnalysis"></div>
+
+    <h2>Sadesati Report</h2>
+    <div id="sadesatiStatus"></div>
+    <div id="sadesatiExplanations"></div>
+
+    <h2>Kalsarpa Dosh Report</h2>
+    <div id="kalsarpaResultBox" style="margin-top: 10px; font-weight: bold;"></div>
+    <div id="kalsarpaDetailBox" style="margin-top: 5px;"></div>
+  </div>
+
+  <!-- ================= PAGE 5: LIFE PREDICTIONS ================= -->
+  <div class="page">
+    <h2>Life Predictions</h2>
+    <div id="lifePredictionsContainer"></div>
+    
+    <div class="disclaimer-box">
+      <strong>Disclaimer:</strong> Astrological interpretations are traditional guidance and should not replace professional advice.
+    </div>
+  </div>
+
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    const data = JSON.parse(decodeURIComponent("__REPORT_DATA__"));
+    const am = data.advancedModules || {};
+    const signs = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+
+    function normalizeSign(s) {
+        if (!s) return null;
+        const map = { mesh:'Aries', vrish:'Taurus', mithun:'Gemini', kark:'Cancer', simha:'Leo', kanya:'Virgo', tula:'Libra', vrishchik:'Scorpio', dhanu:'Sagittarius', makar:'Capricorn', kumbh:'Aquarius', meen:'Pisces' };
+        const lower = String(s).toLowerCase();
+        for (const k in map) { if (lower.includes(k)) return map[k]; }
+        for (const full of signs) { if (lower.includes(full.toLowerCase())) return full; }
+        return null;
+    }
+
+    function createTable(headers, rows, tableClass = '') {
+        let html = `<table class="${tableClass}"><thead><tr>` + headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+        html += rows.map(row => '<tr>' + row.map(cell => `<td>${cell !== undefined && cell !== null ? cell : '-'}</td>`).join('') + '</tr>').join('');
+        html += '</tbody></table>';
+        return html;
+    }
+    
+    function drawNorthIndianChart(svgId, chartData, lagnaSign) {
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        svg.innerHTML = ''; 
+        const size = 400, half = 200;
+
+        let svgHtml = `
+            <rect x="0" y="0" width="${size}" height="${size}" fill="none" stroke="#000" stroke-width="2"/>
+            <line x1="0" y1="0" x2="${size}" y2="${size}" stroke="#000" stroke-width="1"/>
+            <line x1="${size}" y1="0" x2="0" y2="${size}" stroke="#000" stroke-width="1"/>
+            <line x1="${half}" y1="0" x2="0" y2="${half}" stroke="#000" stroke-width="1"/>
+            <line x1="0" y1="${half}" x2="${half}" y2="${size}" stroke="#000" stroke-width="1"/>
+            <line x1="${half}" y1="${size}" x2="${size}" y2="${half}" stroke="#000" stroke-width="1"/>
+            <line x1="${size}" y1="${half}" x2="${half}" y2="0" stroke="#000" stroke-width="1"/>
+        `;
+
+        const houseCoords = {
+            1:  { numX: 200, numY: 45,  planX: 200, planY: 80  }, 
+            2:  { numX: 95,  numY: 35,  planX: 95,  planY: 70  }, 
+            3:  { numX: 35,  numY: 95,  planX: 70,  planY: 95  }, 
+            4:  { numX: 45,  numY: 200, planX: 80,  planY: 200 }, 
+            5:  { numX: 35,  numY: 305, planX: 70,  planY: 305 }, 
+            6:  { numX: 95,  numY: 365, planX: 95,  planY: 330 }, 
+            7:  { numX: 200, numY: 355, planX: 200, planY: 320 }, 
+            8:  { numX: 305, numY: 365, planX: 305, planY: 330 }, 
+            9:  { numX: 365, numY: 305, planX: 330, planY: 305 }, 
+            10: { numX: 355, numY: 200, planX: 320, planY: 200 }, 
+            11: { numX: 365, numY: 95,  planX: 330, planY: 95  }, 
+            12: { numX: 305, numY: 35,  planX: 305, planY: 70  }, 
+        };
+
+        const lagnaIndex = signs.indexOf(normalizeSign(lagnaSign));
+
+        if (lagnaIndex > -1) {
+            for (let h = 1; h <= 12; h++) {
+                const signIndex = (lagnaIndex + h - 1) % 12;
+                const c = houseCoords[h];
+                svgHtml += `<text x="${c.numX}" y="${c.numY}" text-anchor="middle" font-size="12" font-family="Times New Roman" fill="#666">${signIndex + 1}</text>`;
+            }
+        }
+
+        let list = [];
+        if (Array.isArray(chartData)) {
+            list = chartData.map(p => ({ planet: p.planet || p.name, sign: p.sign || p.rasi }));
+        } else if (chartData) {
+             list = Object.entries(chartData).map(([planet, v]) => ({ planet, sign: typeof v === 'string' ? v : v?.sign }));
+        }
+
+        const planetsByHouse = {};
+        list.forEach(p => {
+            let h = null;
+            if (p.sign && lagnaIndex > -1) {
+                const pSignIdx = signs.indexOf(normalizeSign(p.sign));
+                if (pSignIdx > -1) h = ((pSignIdx - lagnaIndex + 12) % 12) + 1;
+            }
+            if (h) {
+                if (!planetsByHouse[h]) planetsByHouse[h] = [];
+                planetsByHouse[h].push(p.planet);
+            }
+        });
+
+        for (const [house, planets] of Object.entries(planetsByHouse)) {
+            const c = houseCoords[house];
+            if (!c) continue;
+            const spacing = 35;
+            const startX = c.planX - ((planets.length - 1) * spacing) / 2;
+            planets.forEach((planet, i) => {
+                const pX = planets.length > 1 ? startX + (i * spacing) : c.planX;
+                svgHtml += `<text x="${pX}" y="${c.planY}" text-anchor="middle" font-size="13" font-family="Times New Roman" font-weight="bold" fill="#000">${planet}</text>`;
+            });
+        }
+        svg.innerHTML = svgHtml;
+    }
+
+    // ===== PAGE 1: COVER =====
+    if (data.personName) {
+        document.getElementById('coverDetails').innerHTML = `
+            <div><strong>Name:</strong> ${data.personName}</div>
+            <div><strong>Date of Birth:</strong> ${data.dateOfBirth}</div>
+            <div><strong>Time of Birth:</strong> ${data.timeOfBirth}</div>
+            <div><strong>Place of Birth:</strong> ${data.placeOfBirth}</div>
+            <div><strong>Lagna:</strong> ${data.lagna}</div>
+            <div><strong>Rasi:</strong> ${data.moonSign}</div>
+        `;
+    }
+
+    // ===== PAGE 2: BASIC DETAILS =====
+    const sun = (data.planetaryPositions || []).find((p) => p.planet === 'Sun');
+    document.getElementById('birthDetailsCol1').innerHTML = `
+        <div style="margin-bottom:5px;"><strong>Name:</strong> ${data.personName}</div>
+        <div style="margin-bottom:5px;"><strong>Date of Birth:</strong> ${data.dateOfBirth}</div>
+        <div style="margin-bottom:5px;"><strong>Time of Birth:</strong> ${data.timeOfBirth}</div>
+        <div style="margin-bottom:5px;"><strong>Place of Birth:</strong> ${data.placeOfBirth}</div>
+    `;
+    document.getElementById('birthDetailsCol2').innerHTML = `
+        <div style="margin-bottom:5px;"><strong>Lagna:</strong> ${data.lagna}</div>
+        <div style="margin-bottom:5px;"><strong>Moon Sign:</strong> ${data.moonSign}</div>
+        <div style="margin-bottom:5px;"><strong>Sun Sign:</strong> ${sun?.sign || '-'}</div>
+        <div style="margin-bottom:5px;"><strong>Nakshatra:</strong> ${data.nakshatra || '-'}</div>
+    `;
+
+    if (am['1_avakahadaChakra']) {
+        const av = am['1_avakahadaChakra'];
+        const rows = [ ['Paya', av.paya], ['Varna', av.varna], ['Yoni', av.yoni], ['Gana', av.gana], ['Nadi', av.nadi], ['Rasi Lord', av.rasiLord] ];
+        document.getElementById('avakahadaTable').innerHTML = createTable(['Attribute', 'Value'], rows);
+    }
+
+    if (am['2_favourablePoints']) {
+        const fp = am['2_favourablePoints'];
+        const rows = [ ['Lucky Stone', fp.luckyStone], ['Lucky Metal', fp.luckyMetal], ['Lucky Days', fp.luckyDays?.join(', ')], ['Lucky Numbers', fp.luckyNumbers?.join(', ')] ];
+        document.getElementById('favourableTable').innerHTML = createTable(['Attribute', 'Value'], rows);
+    }
+
+    if (am['3_ghatakChakra']) {
+        const gc = am['3_ghatakChakra'];
+        document.getElementById('ghatakTable1').innerHTML = createTable(['Attribute', 'Value'], [
+            ['Bad Day', gc.badDay], ['Bad Karan', gc.badKaran], ['Bad Lagna', gc.badLagna], ['Bad Month', gc.badMonth]
+        ]);
+        document.getElementById('ghatakTable2').innerHTML = createTable(['Attribute', 'Value'], [
+            ['Bad Nakshatra', gc.badNakshatra], ['Bad Prahar', gc.badPrahar], ['Bad Rasi', gc.badRasi], ['Bad Planets', gc.badPlanets]
+        ]);
+    }
+
+    // ===== PAGE 3: CHARTS & CHALIT =====
+    if (data.planetaryPositions) drawNorthIndianChart('lagnaChartSvg', data.planetaryPositions, data.lagna);
+    if (data.divisionalCharts?.chandra?.planets) drawNorthIndianChart('chandraChartSvg', data.divisionalCharts.chandra.planets, data.divisionalCharts.chandra.lagnaSign);
+    if (data.divisionalCharts?.navamsha?.planets) drawNorthIndianChart('navamshaChartSvg', data.divisionalCharts.navamsha.planets, data.divisionalCharts.navamsha.lagnaSign);
+
+    if (am['8_chalitTable']) {
+        const rows = am['8_chalitTable'].map(c => [c.bhav, c.beginSign, c.bhavBegin, c.midSign, c.midBhav]);
+        document.getElementById('chalitContainer').innerHTML = createTable(['Bhav', 'Begin Sign', 'Begin Degree', 'Mid Sign', 'Mid Degree'], rows);
+    }
+
+    // ===== PAGE 4: DASHA & DOSHAS =====
+    if (am['6_vimshottariDashaTimeline']?.timeline) {
+        let html = '';
+        am['6_vimshottariDashaTimeline'].timeline.forEach(md => {
+            let rows = md.antardashas.map(ad => [ad.fullName, ad.startDateFull, ad.endDateFull]);
+            html += `<div class="dasha-item">
+                        <div class="dasha-header">${md.fullName} Mahadasha (${md.startDateFull} - ${md.endDateFull})</div>
+                        ${createTable(['Antardasha', 'Start Date', 'End Date'], rows)}
+                     </div>`;
+        });
+        document.getElementById('vimshottariContainer').innerHTML = html;
+    }
+
+    if (am['11_manglikDoshReport']) {
+        const md = am['11_manglikDoshReport'];
+        document.getElementById('manglikVerdict').innerText = md.verdictSentence || '';
+        document.getElementById('manglikSummary').innerText = md.report || '';
+        if (md.detailedAnalysis) {
+            let daHtml = '<h3>Detailed Analysis</h3>';
+            if (md.detailedAnalysis.explanation) daHtml += `<p>${md.detailedAnalysis.explanation}</p>`;
+            if (md.detailedAnalysis.explanation2) daHtml += `<p>${md.detailedAnalysis.explanation2}</p>`;
+            document.getElementById('manglikDetailedAnalysis').innerHTML = daHtml;
+        }
+    }
+
+    if (am['12_sadeSatiReport']) {
+        const ss = am['12_sadeSatiReport'];
+        document.getElementById('sadesatiStatus').innerHTML = `
+            <div class="status-box ${ss.isSadeSati ? 'warning' : 'success'}">
+                <strong>Current Phase:</strong> ${ss.currentPhase} <br>
+                <strong>Status:</strong> ${ss.statusReport}
+            </div>
+        `;
+        if (ss.phaseExplanations) {
+            let expHtml = '';
+            for (const [key, value] of Object.entries(ss.phaseExplanations)) {
+                if (value.phase && value.description) expHtml += `<h4>${value.phase}</h4><p>${value.description}</p>`;
+            }
+            document.getElementById('sadesatiExplanations').innerHTML = expHtml;
+        }
+    }
+
+    if (am['13_kalsarpaDoshReport']) {
+        const kd = am['13_kalsarpaDoshReport'];
+        document.getElementById('kalsarpaResultBox').innerText = `Result: ${kd.doshType || 'N/A'}`;
+        if (kd.resultSummary) document.getElementById('kalsarpaDetailBox').innerHTML = `<p>${kd.resultSummary}</p>`;
+    }
+
+    // ===== PAGE 5: LIFE PREDICTIONS =====
+    if (am['10_lifePredictions']) {
+        const lp = am['10_lifePredictions'];
+        let html = '';
+        for (const [key, value] of Object.entries(lp)) {
+            if (value && typeof value === 'string') {
+                html += `<h3>${key.charAt(0).toUpperCase() + key.slice(1)}</h3><p>${value}</p>`;
+            }
+        }
+        document.getElementById('lifePredictionsContainer').innerHTML = html;
+    }
+
+  </script>
+</body>
+</html>
