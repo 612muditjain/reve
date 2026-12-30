@@ -307,93 +307,93 @@ const NAKSHATRA_SYLLABLES = {
 };
 
 const SANSKRIT_ROOTS = [
-  { root: 'Aa', meaning: 'Radiant / Eternal' },
-  { root: 'Ad', meaning: 'First / Supreme' },
-  { root: 'An', meaning: 'Infinite / Graceful' },
-  { root: 'Ar', meaning: 'Noble / Bright' },
-  { root: 'Av', meaning: 'Protective / Pure' },
-  { root: 'Bh', meaning: 'Glorious / Splendid' },
-  { root: 'Ch', meaning: 'Conscious / Moon-like' },
-  { root: 'Da', meaning: 'Compassionate / Giving' },
-  { root: 'De', meaning: 'Divine / Celestial' },
-  { root: 'Dh', meaning: 'Steadfast / Righteous' },
-  { root: 'Di', meaning: 'Luminous / Guiding' },
-  { root: 'Ga', meaning: 'Melodious / Wise' },
-  { root: 'Ha', meaning: 'Joyful / Golden' },
-  { root: 'Hr', meaning: 'Heartfelt / Loving' },
-  { root: 'Is', meaning: 'Lordly / Auspicious' },
-  { root: 'Ja', meaning: 'Victorious / Born of Light' },
-  { root: 'Ka', meaning: 'Poetic / Shining' },
-  { root: 'Ki', meaning: 'Ray of Light / Fame' },
-  { root: 'Kr', meaning: 'Creative / Gracious' },
-  { root: 'La', meaning: 'Charming / Beloved' },
-  { root: 'Ma', meaning: 'Mindful / Jewel-like' },
-  { root: 'Mi', meaning: 'Friendly / Harmonious' },
-  { root: 'Mo', meaning: 'Liberated / Peaceful' },
-  { root: 'Na', meaning: 'New / Humble' },
-  { root: 'Ni', meaning: 'Eternal / Pure' },
-  { root: 'Om', meaning: 'Sacred Cosmic Sound' },
-  { root: 'Pa', meaning: 'Sacred / Pure' },
-  { root: 'Pr', meaning: 'Beloved / Radiant' },
-  { root: 'Ra', meaning: 'Royal / Sunlit' },
-  { root: 'Ri', meaning: 'Truthful / Sage-like' },
-  { root: 'Sa', meaning: 'Virtuous / Complete' },
-  { root: 'Sh', meaning: 'Auspicious / Peaceful' },
-  { root: 'Su', meaning: 'Virtuous / Good' },
-  { root: 'Ta', meaning: 'Star-like / Serene' },
-  { root: 'Va', meaning: 'Eloquent / Prosperous' },
-  { root: 'Ve', meaning: 'Vedic Wisdom' },
-  { root: 'Vi', meaning: 'Victorious / Wise' },
-  { root: 'Ya', meaning: 'Fame / Glory' },
+  { root: 'Aa', meaning: 'Radiant / Eternal', hi: 'तेजस्वी / अनंत' },
+  { root: 'Ad', meaning: 'First / Supreme', hi: 'प्रथम / श्रेष्ठ' },
+  { root: 'An', meaning: 'Infinite / Graceful', hi: 'अनंत / सौम्य' },
+  { root: 'Ar', meaning: 'Noble / Bright', hi: 'श्रेष्ठ / उज्ज्वल' },
+  { root: 'Av', meaning: 'Protective / Pure', hi: 'रक्षक / पवित्र' },
+  { root: 'Bh', meaning: 'Glorious / Splendid', hi: 'भव्य / यशस्वी' },
+  { root: 'Ch', meaning: 'Conscious / Moon-like', hi: 'चेतन / चंद्रमा समान' },
+  { root: 'Da', meaning: 'Compassionate / Giving', hi: 'दयालु / दानी' },
+  { root: 'De', meaning: 'Divine / Celestial', hi: 'दिव्य / दैवीय' },
+  { root: 'Dh', meaning: 'Steadfast / Righteous', hi: 'धीर / धर्मनिष्ठ' },
+  { root: 'Di', meaning: 'Luminous / Guiding', hi: 'प्रकाशमान / मार्गदर्शक' },
+  { root: 'Ga', meaning: 'Melodious / Wise', hi: 'मधुर / ज्ञानी' },
+  { root: 'Ha', meaning: 'Joyful / Golden', hi: 'हर्षित / स्वर्णिम' },
+  { root: 'Hr', meaning: 'Heartfelt / Loving', hi: 'हृदयस्पर्शी / स्नेही' },
+  { root: 'Is', meaning: 'Lordly / Auspicious', hi: 'ईश्वर / शुभ' },
+  { root: 'Ja', meaning: 'Victorious / Born of Light', hi: 'विजयी / प्रकाशमय' },
+  { root: 'Ka', meaning: 'Poetic / Shining', hi: 'काव्यमय / चमकदार' },
+  { root: 'Ki', meaning: 'Ray of Light / Fame', hi: 'किरण / कीर्ति' },
+  { root: 'Kr', meaning: 'Creative / Gracious', hi: 'सृजनशील / कृपालु' },
+  { root: 'La', meaning: 'Charming / Beloved', hi: 'प्रिय / मनोहर' },
+  { root: 'Ma', meaning: 'Mindful / Jewel-like', hi: 'बुद्धिमान / रत्न समान' },
+  { root: 'Mi', meaning: 'Friendly / Harmonious', hi: 'मित्रवत / सौहार्दपूर्ण' },
+  { root: 'Mo', meaning: 'Liberated / Peaceful', hi: 'मोक्ष / शांत' },
+  { root: 'Na', meaning: 'New / Humble', hi: 'नवीन / विनम्र' },
+  { root: 'Ni', meaning: 'Eternal / Pure', hi: 'नित्य / निर्मल' },
+  { root: 'Om', meaning: 'Sacred Cosmic Sound', hi: 'पवित्र ओंकार' },
+  { root: 'Pa', meaning: 'Sacred / Pure', hi: 'पावन / पवित्र' },
+  { root: 'Pr', meaning: 'Beloved / Radiant', hi: 'प्रिय / प्रखर' },
+  { root: 'Ra', meaning: 'Royal / Sunlit', hi: 'राजसी / सूर्यमय' },
+  { root: 'Ri', meaning: 'Truthful / Sage-like', hi: 'सत्यवादी / ऋषि तुल्य' },
+  { root: 'Sa', meaning: 'Virtuous / Complete', hi: 'सद्गुणी / सम्यक' },
+  { root: 'Sh', meaning: 'Auspicious / Peaceful', hi: 'शुभ / शांत' },
+  { root: 'Su', meaning: 'Virtuous / Good', hi: 'सुंदर / श्रेष्ठ' },
+  { root: 'Ta', meaning: 'Star-like / Serene', hi: 'तारा समान / शांत' },
+  { root: 'Va', meaning: 'Eloquent / Prosperous', hi: 'वाक्पटु / समृद्ध' },
+  { root: 'Ve', meaning: 'Vedic Wisdom', hi: 'वेद ज्ञान' },
+  { root: 'Vi', meaning: 'Victorious / Wise', hi: 'विजयी / विद्वान' },
+  { root: 'Ya', meaning: 'Fame / Glory', hi: 'यश / गौरव' },
 ];
 
 const BOY_SUFFIXES = [
-  { s: 'rav', m: 'Melodious Sound', origin: 'Sanskrit', trend: 98 },
-  { s: 'ansh', m: 'Sacred Part of Divine', origin: 'Vedic', trend: 97 },
-  { s: 'vik', m: 'Heroic & Brilliant', origin: 'Sanskrit', trend: 96 },
-  { s: 'vansh', m: 'Noble Lineage', origin: 'Vedic', trend: 94 },
-  { s: 'yan', m: 'Journey of Light', origin: 'Modern/Vedic', trend: 95 },
-  { s: 'arth', m: 'Purposeful & Prosperous', origin: 'Sanskrit', trend: 93 },
-  { s: 'it', m: 'Blissful & Content', origin: 'Sanskrit', trend: 92 },
-  { s: 'esh', m: 'Lord & Protector', origin: 'Vedic', trend: 90 },
-  { s: 'av', m: 'Pure Essence', origin: 'Sanskrit', trend: 91 },
-  { s: 'dev', m: 'Divine Spirit', origin: 'Vedic', trend: 89 },
-  { s: 'ksh', m: 'Liberation & Focus', origin: 'Jain/Vedic', trend: 96 },
-  { s: 'yam', m: 'Disciplined & Balanced', origin: 'Jain', trend: 94 },
-  { s: 'nav', m: 'Fresh & Virtuous', origin: 'Sanskrit', trend: 92 },
-  { s: 'raj', m: 'Sovereign Leader', origin: 'Vedic', trend: 88 },
-  { s: 'tej', m: 'Radiant Energy', origin: 'Sanskrit', trend: 91 },
-  { s: 'veer', m: 'Brave & Fearless', origin: 'Jain/Vedic', trend: 95 },
-  { s: 'nandan', m: 'Bringer of Joy', origin: 'Vedic', trend: 87 },
-  { s: 'prakash', m: 'Illuminating Light', origin: 'Sanskrit', trend: 86 },
-  { s: 'deep', m: 'Eternal Lamp', origin: 'Sanskrit', trend: 85 },
-  { s: 'mohan', m: 'Enchanting & Kind', origin: 'Vedic', trend: 84 },
+  { s: 'rav', m: 'Melodious Sound', hi: 'मधुर ध्वनि', origin: 'Sanskrit', trend: 98 },
+  { s: 'ansh', m: 'Sacred Part of Divine', hi: 'ईश्वर का अंश', origin: 'Vedic', trend: 97 },
+  { s: 'vik', m: 'Heroic & Brilliant', hi: 'वीर व तेजस्वी', origin: 'Sanskrit', trend: 96 },
+  { s: 'vansh', m: 'Noble Lineage', hi: 'उत्तम वंश', origin: 'Vedic', trend: 94 },
+  { s: 'yan', m: 'Journey of Light', hi: 'प्रकाश की यात्रा', origin: 'Modern/Vedic', trend: 95 },
+  { s: 'arth', m: 'Purposeful & Prosperous', hi: 'सार्थक व समृद्ध', origin: 'Sanskrit', trend: 93 },
+  { s: 'it', m: 'Blissful & Content', hi: 'आनंदित व प्रसन्न', origin: 'Sanskrit', trend: 92 },
+  { s: 'esh', m: 'Lord & Protector', hi: 'स्वामी व रक्षक', origin: 'Vedic', trend: 90 },
+  { s: 'av', m: 'Pure Essence', hi: 'शुद्ध सार', origin: 'Sanskrit', trend: 91 },
+  { s: 'dev', m: 'Divine Spirit', hi: 'दिव्य आत्मा', origin: 'Vedic', trend: 89 },
+  { s: 'ksh', m: 'Liberation & Focus', hi: 'मोक्ष व एकाग्रता', origin: 'Jain/Vedic', trend: 96 },
+  { s: 'yam', m: 'Disciplined & Balanced', hi: 'संयमित व संतुलित', origin: 'Jain', trend: 94 },
+  { s: 'nav', m: 'Fresh & Virtuous', hi: 'नवीन व गुणी', origin: 'Sanskrit', trend: 92 },
+  { s: 'raj', m: 'Sovereign Leader', hi: 'श्रेष्ठ नेतृत्वकर्ता', origin: 'Vedic', trend: 88 },
+  { s: 'tej', m: 'Radiant Energy', hi: 'तेजस्वी ऊर्जा', origin: 'Sanskrit', trend: 91 },
+  { s: 'veer', m: 'Brave & Fearless', hi: 'साहसी व निर्भीक', origin: 'Jain/Vedic', trend: 95 },
+  { s: 'nandan', m: 'Bringer of Joy', hi: 'आनंद देने वाला', origin: 'Vedic', trend: 87 },
+  { s: 'prakash', m: 'Illuminating Light', hi: 'उज्ज्वल प्रकाश', origin: 'Sanskrit', trend: 86 },
+  { s: 'deep', m: 'Eternal Lamp', hi: 'शाश्वत दीपक', origin: 'Sanskrit', trend: 85 },
+  { s: 'mohan', m: 'Enchanting & Kind', hi: 'मनमोहक व दयालु', origin: 'Vedic', trend: 84 },
 ];
 
 const GIRL_SUFFIXES = [
-  { s: 'ya', m: 'Graceful & Unique', origin: 'Sanskrit', trend: 98 },
-  { s: 'vi', m: 'Pure & Goddess-like', origin: 'Sanskrit', trend: 97 },
-  { s: 'ika', m: 'Delicate & Melodious', origin: 'Sanskrit', trend: 96 },
-  { s: 'isha', m: 'Supreme Ruler / Grace', origin: 'Vedic', trend: 95 },
-  { s: 'ani', m: 'Endless Prosperity', origin: 'Sanskrit', trend: 94 },
-  { s: 'ira', m: 'Earth / Saraswati', origin: 'Vedic', trend: 96 },
-  { s: 'na', m: 'Serene & Devoted', origin: 'Sanskrit', trend: 92 },
-  { s: 'shree', m: 'Auspicious Fortune', origin: 'Vedic', trend: 93 },
-  { s: 'priya', m: 'Beloved & Kind', origin: 'Sanskrit', trend: 90 },
-  { s: 'lata', m: 'Flourishing Vine', origin: 'Sanskrit', trend: 86 },
-  { s: 'mati', m: 'Wise & Intellect', origin: 'Jain/Sanskrit', trend: 89 },
-  { s: 'nidhi', m: 'Treasure of Virtues', origin: 'Vedic', trend: 91 },
-  { s: 'rekha', m: 'Sacred Line of Destiny', origin: 'Sanskrit', trend: 87 },
-  { s: 'tara', m: 'Guiding Star', origin: 'Vedic', trend: 94 },
-  { s: 'vani', m: 'Eloquent Voice', origin: 'Vedic', trend: 92 },
-  { s: 'dhara', m: 'Flowing Stream of Life', origin: 'Sanskrit', trend: 91 },
-  { s: 'kirti', m: 'Eternal Fame', origin: 'Jain/Sanskrit', trend: 88 },
-  { s: 'jyoti', m: 'Sacred Flame', origin: 'Sanskrit', trend: 87 },
-  { s: 'prabha', m: 'Morning Radiance', origin: 'Sanskrit', trend: 88 },
-  { s: 'angi', m: 'Divine Embodiment', origin: 'Modern/Vedic', trend: 95 },
+  { s: 'ya', m: 'Graceful & Unique', hi: 'सौम्य व अद्वितीय', origin: 'Sanskrit', trend: 98 },
+  { s: 'vi', m: 'Pure & Goddess-like', hi: 'पवित्र व देवी स्वरूप', origin: 'Sanskrit', trend: 97 },
+  { s: 'ika', m: 'Delicate & Melodious', hi: 'कोमल व मधुर', origin: 'Sanskrit', trend: 96 },
+  { s: 'isha', m: 'Supreme Ruler / Grace', hi: 'ईश्वरी व कृपा', origin: 'Vedic', trend: 95 },
+  { s: 'ani', m: 'Endless Prosperity', hi: 'असीम समृद्धि', origin: 'Sanskrit', trend: 94 },
+  { s: 'ira', m: 'Earth / Saraswati', hi: 'पृथ्वी व सरस्वती', origin: 'Vedic', trend: 96 },
+  { s: 'na', m: 'Serene & Devoted', hi: 'शांत व समर्पित', origin: 'Sanskrit', trend: 92 },
+  { s: 'shree', m: 'Auspicious Fortune', hi: 'शुभ सौभाग्य', origin: 'Vedic', trend: 93 },
+  { s: 'priya', m: 'Beloved & Kind', hi: 'प्रिय व दयालु', origin: 'Sanskrit', trend: 90 },
+  { s: 'lata', m: 'Flourishing Vine', hi: 'पुष्पित लता', origin: 'Sanskrit', trend: 86 },
+  { s: 'mati', m: 'Wise & Intellect', hi: 'बुद्धिमती व ज्ञानी', origin: 'Jain/Sanskrit', trend: 89 },
+  { s: 'nidhi', m: 'Treasure of Virtues', hi: 'गुणों का खजाना', origin: 'Vedic', trend: 91 },
+  { s: 'rekha', m: 'Sacred Line of Destiny', hi: 'भाग्य की शुभ रेखा', origin: 'Sanskrit', trend: 87 },
+  { s: 'tara', m: 'Guiding Star', hi: 'मार्गदर्शक तारा', origin: 'Vedic', trend: 94 },
+  { s: 'vani', m: 'Eloquent Voice', hi: 'मधुर वाणी', origin: 'Vedic', trend: 92 },
+  { s: 'dhara', m: 'Flowing Stream of Life', hi: 'जीवन की धारा', origin: 'Sanskrit', trend: 91 },
+  { s: 'kirti', m: 'Eternal Fame', hi: 'अमर कीर्ति', origin: 'Jain/Sanskrit', trend: 88 },
+  { s: 'jyoti', m: 'Sacred Flame', hi: 'पावन ज्योति', origin: 'Sanskrit', trend: 87 },
+  { s: 'prabha', m: 'Morning Radiance', hi: 'प्रातःकालीन आभा', origin: 'Sanskrit', trend: 88 },
+  { s: 'angi', m: 'Divine Embodiment', hi: 'दिव्य स्वरूप', origin: 'Modern/Vedic', trend: 95 },
 ];
 
-function generateDynamicBabyNamePool({ nakshatraSyllables, fatherName, motherName, gender }) {
+function generateDynamicBabyNamePool({ nakshatraSyllables, recommendedAkshar, fatherName, motherName, gender }) {
   const fClean = (fatherName || '').replace(/[^a-zA-Z]/g, '');
   const mClean = (motherName || '').replace(/[^a-zA-Z]/g, '');
   const customRoots = [];
@@ -426,17 +426,26 @@ function generateDynamicBabyNamePool({ nakshatraSyllables, fatherName, motherNam
         if (seen.has(formatted)) continue;
         seen.add(formatted);
 
+        const matchesExactAkshar =
+          recommendedAkshar &&
+          formatted.toLowerCase().startsWith(recommendedAkshar.toLowerCase());
         const matchesAkshar = nakshatraSyllables.some((ak) =>
           formatted.toLowerCase().startsWith(ak[0].toLowerCase())
         );
-        const trendScore = suf.trend + (r.isBlend ? 15 : 0) + (matchesAkshar ? 10 : 0);
+        const trendScore =
+          suf.trend +
+          (matchesExactAkshar ? 40 : (matchesAkshar ? 18 : 0)) +
+          (r.isBlend ? 15 : 0);
 
         results.push({
           name: formatted,
           gender: g,
           meaning: `${r.meaning} • ${suf.m}`,
-          origin: r.isBlend ? 'Parent Blend' : suf.origin,
-          trending: trendScore >= 102,
+          hindiMeaning: `${r.hi || 'शुभ'} • ${suf.hi || 'सद्गुणी'}`,
+          origin: matchesExactAkshar
+            ? `Nakshatra (${recommendedAkshar})`
+            : (r.isBlend ? 'Parent Blend' : suf.origin),
+          trending: trendScore >= 115,
           score: trendScore,
         });
       }
@@ -458,11 +467,11 @@ async function getBabyNames(req, res, next) {
     const minute = parseInt(tob[1], 10) || 0;
     const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
     const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
-    const gender = (req.query.gender || 'all').toLowerCase();
+    const gender = (req.query.gender || 'boy').toLowerCase() === 'girl' ? 'girl' : 'boy';
     const fatherName = (req.query.fatherName || '').trim();
     const motherName = (req.query.motherName || '').trim();
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(60, Math.max(10, parseInt(req.query.limit, 10) || 30));
+    const limit = Math.min(40, Math.max(10, parseInt(req.query.limit, 10) || 20));
 
     const kundli = calculateKundli({
       year: dob.getFullYear(),
@@ -479,9 +488,10 @@ async function getBabyNames(req, res, next) {
     const syllables = NAKSHATRA_SYLLABLES[nak] || ['A', 'I', 'U', 'E'];
     const recommendedAkshar = syllables[(pada - 1) % 4];
 
-    // Generate full 1000+ dynamic pool (zero static ceiling)
+    // Generate full 1000+ dynamic pool (zero static ceiling, Nakshatra Akshar prioritized first)
     const dynamicPool = generateDynamicBabyNamePool({
       nakshatraSyllables: syllables,
+      recommendedAkshar,
       fatherName,
       motherName,
       gender,
@@ -490,8 +500,8 @@ async function getBabyNames(req, res, next) {
     // Optional AI boost on page 1 when parent names are provided
     let aiNames = [];
     if (page === 1 && (fatherName || motherName)) {
-      const prompt = `Generate 8 trending, unique Indian baby ${gender === 'all' ? 'boy and girl' : gender} names blending Father "${fatherName || 'Parent 1'}" and Mother "${motherName || 'Parent 2'}" and starting with Nakshatra Akshar "${recommendedAkshar}" (${nak} Pada ${pada}).
-Return ONLY a valid JSON array of objects: [{"name":"...","gender":"boy|girl","meaning":"...","origin":"AI Blend"}]`;
+      const prompt = `Generate 8 trending, unique Indian baby ${gender} names blending Father "${fatherName || 'Parent 1'}" and Mother "${motherName || 'Parent 2'}" and starting with Nakshatra Akshar "${recommendedAkshar}" (${nak} Pada ${pada}).
+Return ONLY a valid JSON array of objects: [{"name":"...","gender":"${gender}","meaning":"English meaning","hindiMeaning":"हिंदी अर्थ","origin":"AI Blend"}]`;
       const aiRaw = await callGeminiText(prompt);
       if (aiRaw) {
         try {
@@ -505,6 +515,7 @@ Return ONLY a valid JSON array of objects: [{"name":"...","gender":"boy|girl","m
                   name: String(x.name),
                   gender: String(x.gender || gender),
                   meaning: String(x.meaning || 'Auspicious AI Blend Name'),
+                  hindiMeaning: String(x.hindiMeaning || 'शुभ व अद्वितीय नाम'),
                   origin: 'AI Parent Blend',
                   trending: true,
                 }));
@@ -555,14 +566,43 @@ function getVastuDirections(req, res) {
   const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
   const panchang = getTodayPanchang({ date: new Date(), lat, lng, includeChoghadiya: false });
 
-  const enrich = (key, base) => ({
-    ...base,
-    key,
-    activeDay: panchang.dayOfWeek,
-    nakshatra: panchang.nakshatra,
-    tithi: panchang.tithi,
-    manifestationTip: `Today (${panchang.dayOfWeek}, ${panchang.nakshatra}): Face ${base.direction} for 5 mins after sunrise (${panchang.sunrise}) while visualizing your goal.`,
-  });
+  let userKundli = null;
+  if (req.query.dateOfBirth) {
+    try {
+      const dob = new Date(req.query.dateOfBirth);
+      const tob = (req.query.timeOfBirth || '12:00').split(':');
+      userKundli = calculateKundli({
+        year: dob.getFullYear(),
+        month: dob.getMonth() + 1,
+        day: dob.getDate(),
+        hour: parseInt(tob[0], 10) || 12,
+        minute: parseInt(tob[1], 10) || 0,
+        lat,
+        lng,
+      });
+    } catch (_) {}
+  }
+
+  const enrich = (key, base) => {
+    let astrologyInsight = `Ruling Planet: ${base.planet} • Today's Nakshatra: ${panchang.nakshatra}`;
+    if (userKundli && Array.isArray(userKundli.planetaryPositions)) {
+      const pObj = userKundli.planetaryPositions.find((p) => p.planet === base.planet);
+      if (pObj) {
+        astrologyInsight = `Your Kundli (${userKundli.lagna} Lagna): ${base.planet} is in ${pObj.sign} (House ${pObj.house}${pObj.isRetrograde ? ', Retrograde' : ''})`;
+      }
+    }
+
+    return {
+      ...base,
+      key,
+      activeDay: panchang.dayOfWeek,
+      nakshatra: panchang.nakshatra,
+      tithi: panchang.tithi,
+      sunrise: panchang.sunrise,
+      astrologyInsight,
+      manifestationTip: `Today (${panchang.dayOfWeek}, ${panchang.nakshatra}): Face ${base.direction} for 5 mins after sunrise (${panchang.sunrise}) while visualizing your goal.`,
+    };
+  };
 
   if (dir && VASTU_DIRECTIONS[dir]) {
     return res.json({ success: true, data: enrich(dir, VASTU_DIRECTIONS[dir]) });
@@ -613,23 +653,33 @@ async function callGeminiText(prompt, imageBase64 = null) {
 // 6. Swapna Shastra (Dream Interpreter)
 async function interpretDream(req, res, next) {
   try {
-    const { dreamText, name } = req.body || {};
+    const { dreamText, name, language } = req.body || {};
     if (!dreamText || !dreamText.trim()) {
       return res.status(400).json({ success: false, message: 'Please describe your dream.' });
     }
 
+    const isHindi = (language || 'en').toLowerCase() === 'hi';
     const panchang = getTodayPanchang({ date: new Date() });
-    const prompt = `You are a Vedic Swapna Shastra scholar. Interpret this dream for ${name || 'the seeker'} based on traditional Indian Swapna Shastra and today's Nakshatra (${panchang.nakshatra}, ${panchang.tithi}).
+    const prompt = isHindi
+      ? `आप एक वैदिक स्वप्न शास्त्र विद्वान हैं। आज के नक्षत्र (${panchang.nakshatra}, ${panchang.tithi}) के आधार पर ${name || 'साधक'} के इस सपने का अर्थ पूरी तरह शुद्ध हिंदी में बताएं:
+सपना: "${dreamText}"
+कृपया 3 बिंदुओं में उत्तर दें:
+1. शुभ / अशुभ संकेत
+2. स्वप्न फल व अर्थ
+3. सरल प्रातःकालीन उपाय`
+      : `You are a Vedic Swapna Shastra scholar. Interpret this dream for ${name || 'the seeker'} based on traditional Indian Swapna Shastra and today's Nakshatra (${panchang.nakshatra}, ${panchang.tithi}).
 Dream: "${dreamText}"
 Reply clearly in 3 short sections:
-1. Shubh / Ashubh Indication (English + Hindi summary)
-2. Symbolic Meaning (स्वप्न फल)
-3. Simple Morning Remedy (उपाय)`;
+1. Shubh / Ashubh Indication
+2. Symbolic Meaning (Swapna Phal)
+3. Simple Morning Remedy`;
 
     const aiText = await callGeminiText(prompt);
     const interpretation =
       aiText ||
-      `1. **Indication:** Your dream reflects active subconscious cleansing under ${panchang.nakshatra} Nakshatra.\n\n2. **Swapna Phal (स्वप्न फल):** Seeing vivid symbols in sleep indicates upcoming mental clarity and transition. Pay attention to intuition over the next 3 days.\n\n3. **Morning Remedy (उपाय):** Wake up calmly, remember your Ishta Devta, offer water to the Sun, and avoid sharing negative dreams until midday.`;
+      (isHindi
+        ? `1. **शुभ / अशुभ संकेत:** ${panchang.nakshatra} नक्षत्र के प्रभाव में यह सपना मानसिक शुद्धि और आने वाले सकारात्मक बदलाव का संकेत है।\n\n2. **स्वप्न फल:** निद्रा में स्पष्ट दृश्य दिखना अंतर्ज्ञान के जाग्रत होने और अगले 3 दिनों में महत्वपूर्ण निर्णय का सूचक है।\n\n3. **सरल उपाय:** प्रातः शांत मन से उठकर इष्ट देव का स्मरण करें, सूर्य देव को जल अर्पित करें और नकारात्मक स्वप्न किसी से साझा न करें।`
+        : `1. **Indication:** Your dream reflects active subconscious cleansing under ${panchang.nakshatra} Nakshatra.\n\n2. **Swapna Phal:** Seeing vivid symbols in sleep indicates upcoming mental clarity and transition. Pay attention to intuition over the next 3 days.\n\n3. **Morning Remedy:** Wake up calmly, remember your Ishta Devta, offer water to the Sun, and avoid sharing negative dreams until midday.`);
 
     res.json({
       success: true,
