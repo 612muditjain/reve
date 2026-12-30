@@ -991,6 +991,246 @@ function getFestivalsForDay(
   return [...new Set(festivals)];
 }
 
+function getCalendarSpecificFestivals({
+  festivalTithiNum,
+  festivalPaksha,
+  amantaMonth,
+  purnimantaMonth,
+  nakshatraIndex,
+  isAdhik,
+  gregorianDate,
+  calendars,
+  generalFestivals,
+}) {
+  const tithiInPaksha = (festivalTithiNum % 15) + 1;
+  const isShukla = festivalPaksha === 'Shukla Paksha';
+  const isKrishna = !isShukla;
+  const cleanAmanta = amantaMonth.replace('Adhik ', '');
+  const cleanPurnimanta = purnimantaMonth.replace('Adhik ', '');
+  const mmdd = `${String(gregorianDate.month).padStart(2, '0')}-${String(gregorianDate.day).padStart(2, '0')}`;
+
+  // 1. Vikram Samvat (Purnimanta)
+  const vikramPurnimanta = [...(generalFestivals || [])];
+
+  // 2. Shaka Samvat (Amanta)
+  const shakaAmanta = [...(generalFestivals || [])];
+  if (!isAdhik && cleanAmanta === 'Phalguna' && isKrishna && tithiInPaksha === 5) {
+    if (!shakaAmanta.includes('Rangapanchami')) shakaAmanta.push('Rangapanchami');
+  }
+
+  // 3. Bengali (Bangabda Solar)
+  const bengaliBangabda = [];
+  const benMonth = calendars?.bengaliBangabda?.month;
+  const benDay = calendars?.bengaliBangabda?.day;
+  if (benMonth === 'Boishakh' && benDay === 1) bengaliBangabda.push('Pohela Boishakh (Bengali New Year)');
+  if (benMonth === 'Boishakh' && benDay === 25) bengaliBangabda.push('Rabindra Jayanti');
+  if (!isAdhik) {
+    if (cleanAmanta === 'Jyeshtha' && isShukla && tithiInPaksha === 6) bengaliBangabda.push('Jamai Shashthi');
+    if (cleanAmanta === 'Ashadha' && isShukla && tithiInPaksha === 2) bengaliBangabda.push('Ratha Yatra');
+    if (cleanAmanta === 'Ashwina' && isKrishna && tithiInPaksha === 15) bengaliBangabda.push('Mahalaya');
+    if (cleanAmanta === 'Ashwina' && isShukla) {
+      if (tithiInPaksha === 6) bengaliBangabda.push('Maha Shashthi (Durga Puja)');
+      if (tithiInPaksha === 7) bengaliBangabda.push('Maha Saptami (Durga Puja)');
+      if (tithiInPaksha === 8) bengaliBangabda.push('Maha Ashtami (Durga Puja)');
+      if (tithiInPaksha === 9) bengaliBangabda.push('Maha Navami (Durga Puja)');
+      if (tithiInPaksha === 10) bengaliBangabda.push('Bijoya Dashami');
+      if (tithiInPaksha === 15) bengaliBangabda.push('Kojagari Lakshmi Puja');
+    }
+    if (cleanAmanta === 'Kartika' && isKrishna && tithiInPaksha === 15) bengaliBangabda.push('Kali Puja (Shyama Puja)');
+    if (cleanAmanta === 'Kartika' && isShukla && tithiInPaksha === 2) bengaliBangabda.push('Bhai Phonta');
+    if (cleanAmanta === 'Kartika' && isShukla && tithiInPaksha === 9) bengaliBangabda.push('Jagaddhatri Puja');
+    if (cleanAmanta === 'Magha' && isShukla && tithiInPaksha === 5) bengaliBangabda.push('Saraswati Puja (Vasant Panchami)');
+    if (cleanAmanta === 'Phalguna' && isShukla && tithiInPaksha === 15) bengaliBangabda.push('Dol Purnima');
+  }
+  if (benMonth === 'Choitro' && benDay >= 29 && generalFestivals?.some((f) => f.includes('Mesha Sankranti'))) {
+    bengaliBangabda.push('Choitro Sankranti');
+  }
+  for (const f of generalFestivals || []) {
+    if ((f.includes('Ekadashi') || f.includes('Purnima') || f.includes('Amavasya')) && !bengaliBangabda.includes(f)) {
+      bengaliBangabda.push(f);
+    }
+  }
+
+  // 4. Jain (Vira Nirvana Samvat — Shwetambar & Digambar Complete)
+  const jainViraNirvana = [];
+  if (!isAdhik) {
+    // ── Shwetambar Paryushan (8 Days: Bhadrapada Krishna 12..15 & Shukla 1..4) ──
+    if (cleanPurnimanta === 'Bhadrapada' && isKrishna && tithiInPaksha >= 12) {
+      const pDay = tithiInPaksha - 11; // 1..4
+      jainViraNirvana.push(`Paryushan Day ${pDay} [Shwetambar]`);
+    }
+    if (cleanAmanta === 'Bhadrapada' && isShukla && tithiInPaksha <= 4) {
+      const pDay = tithiInPaksha + 4; // 5..8
+      if (pDay === 5) {
+        jainViraNirvana.push('Paryushan Day 5: Mahavir Janma Vachan [Shwetambar]');
+      } else if (pDay === 8) {
+        jainViraNirvana.push('Paryushan Day 8: Samvatsari (Kshamapana) [Shwetambar]');
+      } else {
+        jainViraNirvana.push(`Paryushan Day ${pDay} [Shwetambar]`);
+      }
+    }
+
+    // ── Digambar Das Lakshana Parva (10 Days: Bhadrapada Shukla 5..14) ──
+    const dasLakshanaVirtues = [
+      'Uttam Kshama (Supreme Forgiveness)',
+      'Uttam Mardava (Supreme Humility)',
+      'Uttam Arjava (Straightforwardness)',
+      'Uttam Shaucha (Purity)',
+      'Uttam Satya (Supreme Truth)',
+      'Uttam Samyama (Self-Restraint)',
+      'Uttam Tapa (Penance)',
+      'Uttam Tyaga (Renunciation)',
+      'Uttam Akinchanya (Non-Attachment)',
+      'Uttam Brahmacharya (Celibacy)',
+    ];
+    if (cleanAmanta === 'Bhadrapada' && isShukla && tithiInPaksha >= 5 && tithiInPaksha <= 14) {
+      const dlDay = tithiInPaksha - 4; // 1..10
+      jainViraNirvana.push(`Das Lakshana Day ${dlDay}: ${dasLakshanaVirtues[dlDay - 1]} [Digambar]`);
+      if (tithiInPaksha === 10) jainViraNirvana.push('Sugandh Dashami [Digambar]');
+      if (tithiInPaksha === 14) jainViraNirvana.push('Anant Chaturdashi');
+    }
+    if (cleanPurnimanta === 'Ashwina' && isKrishna && tithiInPaksha === 1) {
+      jainViraNirvana.push('Kshamavani Parva [Digambar]');
+    }
+
+    // ── 24 Tirthankaras Janma, Diksha, Kevalgyan & Nirvana Kalyanaks ──
+    const kalyanakMonth = isShukla ? cleanAmanta : cleanPurnimanta;
+    const pakshaKey = isShukla ? 'S' : 'K';
+    const kalyanakMap = {
+      // 1. Rishabhdev (Adinath)
+      'Chaitra_K_9': '1. Bhagwan Rishabhdev (Adinath) Janma Kalyanak',
+      'Magha_K_14': '1. Bhagwan Rishabhdev (Adinath) Nirvana Kalyanak',
+      // 2. Ajitnath
+      'Magha_S_10': '2. Bhagwan Ajitnath Janma Kalyanak',
+      'Chaitra_S_5': '2. Bhagwan Ajitnath Nirvana Kalyanak',
+      // 3. Sambhavnath
+      'Margashirsha_S_14': '3. Bhagwan Sambhavnath Janma Kalyanak',
+      'Chaitra_S_6': '3. Bhagwan Sambhavnath Nirvana Kalyanak',
+      // 4. Abhinandannath
+      'Magha_S_12': '4. Bhagwan Abhinandannath Janma Kalyanak',
+      'Vaishakha_S_6': '4. Bhagwan Abhinandannath Nirvana Kalyanak',
+      // 5. Sumatinath
+      'Vaishakha_S_8': '5. Bhagwan Sumatinath Janma Kalyanak',
+      'Chaitra_S_11': '5. Bhagwan Sumatinath Nirvana Kalyanak',
+      // 6. Padmaprabha
+      'Kartika_K_12': '6. Bhagwan Padmaprabha Janma Kalyanak',
+      'Phalguna_K_4': '6. Bhagwan Padmaprabha Nirvana Kalyanak',
+      // 7. Suparshvanath
+      'Jyeshtha_S_12': '7. Bhagwan Suparshvanath Janma Kalyanak',
+      'Phalguna_K_7': '7. Bhagwan Suparshvanath Nirvana Kalyanak',
+      // 8. Chandraprabha
+      'Pausha_K_12': '8. Bhagwan Chandraprabha Janma Kalyanak',
+      'Phalguna_S_7': '8. Bhagwan Chandraprabha Nirvana Kalyanak',
+      // 9. Pushpadanta (Suvidhinath)
+      'Margashirsha_K_5': '9. Bhagwan Pushpadanta Janma Kalyanak',
+      'Bhadrapada_S_9': '9. Bhagwan Pushpadanta Nirvana Kalyanak',
+      // 10. Shitalnath
+      'Magha_K_12': '10. Bhagwan Shitalnath Janma Kalyanak',
+      'Vaishakha_K_2': '10. Bhagwan Shitalnath Nirvana Kalyanak',
+      // 11. Shreyansnath
+      'Phalguna_K_11': '11. Bhagwan Shreyansnath Janma Kalyanak',
+      'Shravana_S_15': '11. Bhagwan Shreyansnath Nirvana Kalyanak',
+      // 12. Vasupujya
+      'Phalguna_K_14': '12. Bhagwan Vasupujya Janma Kalyanak',
+      'Ashadha_S_14': '12. Bhagwan Vasupujya Nirvana Kalyanak',
+      // 13. Vimalnath
+      'Magha_S_4': '13. Bhagwan Vimalnath Janma Kalyanak',
+      'Ashadha_K_7': '13. Bhagwan Vimalnath Nirvana Kalyanak',
+      // 14. Anantnath
+      'Vaishakha_K_13': '14. Bhagwan Anantnath Janma Kalyanak',
+      'Chaitra_K_15': '14 & 18. Bhagwan Anantnath & Aranath Nirvana Kalyanak',
+      // 15. Dharmanath
+      'Magha_S_13': '15. Bhagwan Dharmanath Janma Kalyanak',
+      'Jyeshtha_S_4': '15. Bhagwan Dharmanath Nirvana Kalyanak',
+      // 16. Shantinath
+      'Jyeshtha_K_14': '16. Bhagwan Shantinath Janma, Diksha & Nirvana Kalyanak',
+      // 17. Kunthunath
+      'Vaishakha_K_14': '17. Bhagwan Kunthunath Janma & Nirvana Kalyanak',
+      // 18. Aranath
+      'Margashirsha_S_10': '18. Bhagwan Aranath Janma Kalyanak',
+      // 19. Mallinath
+      'Margashirsha_S_11': '19. Bhagwan Mallinath Janma Kalyanak • Maun Ekadashi',
+      'Phalguna_S_5': '19. Bhagwan Mallinath Nirvana Kalyanak',
+      // 20. Munisuvratnath
+      'Vaishakha_K_10': '20 & 21. Munisuvratnath Janma & Naminath Nirvana',
+      'Jyeshtha_K_9': '20. Bhagwan Munisuvratnath Nirvana Kalyanak',
+      // 21. Naminath
+      'Shravana_K_8': '21. Bhagwan Naminath Janma Kalyanak',
+      // 22. Neminath
+      'Shravana_S_5': '22. Bhagwan Neminath Janma Kalyanak',
+      'Ashadha_S_8': '22. Bhagwan Neminath Nirvana Kalyanak',
+      // 23. Parshvanath
+      'Pausha_K_10': '23. Bhagwan Parshvanath Janma Kalyanak (Pausha Dashami)',
+      'Shravana_S_7': '23. Bhagwan Parshvanath Nirvana Kalyanak (Moksha Saptami)',
+      // 24. Mahavir Swami
+      'Chaitra_S_13': '24. Bhagwan Mahavir Janma Kalyanak',
+      'Vaishakha_S_10': '24. Bhagwan Mahavir Kevalgyan Kalyanak',
+      'Kartika_K_15': '24. Bhagwan Mahavir Nirvana Diwas (Jain Diwali)',
+    };
+    const kKey = `${kalyanakMonth}_${pakshaKey}_${tithiInPaksha}`;
+    if (kalyanakMap[kKey]) jainViraNirvana.push(kalyanakMap[kKey]);
+
+    // ── Other Major Jain Observances ──
+    if (cleanAmanta === 'Vaishakha' && isShukla && tithiInPaksha === 3) {
+      jainViraNirvana.push('Akshaya Tritiya (Varshitap Parna)');
+    }
+    if (cleanPurnimanta === 'Shravana' && isKrishna && tithiInPaksha === 1) {
+      jainViraNirvana.push('Veer Shasan Jayanti');
+    }
+    if (cleanAmanta === 'Kartika' && isShukla && tithiInPaksha === 1) {
+      jainViraNirvana.push('Jain New Year (Vira Nirvana Samvat)');
+    }
+    if (cleanAmanta === 'Kartika' && isShukla && tithiInPaksha === 5) {
+      jainViraNirvana.push('Gyan Panchami [Shwetambar]');
+    }
+    if (cleanAmanta === 'Kartika' && isShukla && tithiInPaksha === 15) {
+      jainViraNirvana.push('Kartik Purnima (Chaturmas End)');
+    }
+    if ((cleanAmanta === 'Ashadha' || cleanAmanta === 'Kartika' || cleanAmanta === 'Phalguna') && isShukla && tithiInPaksha === 8) {
+      jainViraNirvana.push('Ashtahnika Parva Begins');
+    }
+  }
+  if (nakshatraIndex === 3) jainViraNirvana.push('Rohini Vrat');
+  if (tithiInPaksha === 8) jainViraNirvana.push('Ashtami (Jain Vrat)');
+  if (tithiInPaksha === 14) jainViraNirvana.push('Chaturdashi (Jain Chaudas)');
+
+  // 5. National Saka (Official Indian Calendar)
+  const nationalSaka = [];
+  if (calendars?.nationalSaka?.month === 'Chaitra' && calendars?.nationalSaka?.day === 1) {
+    nationalSaka.push('Saka Samvat New Year (Chaitra 1)');
+  }
+  if (mmdd === '01-26') nationalSaka.push('Republic Day');
+  if (mmdd === '08-15') nationalSaka.push('Independence Day');
+  if (mmdd === '10-02') nationalSaka.push('Gandhi Jayanti');
+  if (mmdd === '12-25') nationalSaka.push('Christmas Day');
+  for (const f of generalFestivals || []) {
+    if (
+      f.includes('Makar Sankranti') ||
+      f.includes('Holi') ||
+      f.includes('Rama Navami') ||
+      f.includes('Mahavir') ||
+      f.includes('Buddha Purnima') ||
+      f.includes('Janmashtami') ||
+      f.includes('Dussehra') ||
+      f.includes('Diwali') ||
+      f.includes('Maha Shivaratri')
+    ) {
+      if (!nationalSaka.includes(f)) nationalSaka.push(f);
+    }
+  }
+  if (cleanAmanta === 'Chaitra' && isShukla && tithiInPaksha === 13 && !isAdhik) {
+    if (!nationalSaka.includes('Mahavir Jayanti')) nationalSaka.push('Mahavir Jayanti');
+  }
+
+  return {
+    vikramPurnimanta: [...new Set(vikramPurnimanta)],
+    shakaAmanta: [...new Set(shakaAmanta)],
+    bengaliBangabda: [...new Set(bengaliBangabda)],
+    jainViraNirvana: [...new Set(jainViraNirvana)],
+    nationalSaka: [...new Set(nationalSaka)],
+  };
+}
+
 // ============================================================
 // UDAYA TITHI — ✅ [FIX-B] v7.5
 // ============================================================
@@ -1054,6 +1294,202 @@ function findTithiEndJd(initialJd, targetAngle) {
 // ============================================================
 // MAIN CALCULATOR
 // ============================================================
+
+const BENGALI_MONTHS = [
+  'Boishakh', 'Joishtho', 'Asharh', 'Shraban',
+  'Bhadro', 'Ashwin', 'Kartik', 'Ogrohayon',
+  'Poush', 'Magh', 'Falgun', 'Choitro',
+];
+
+const NATIONAL_SAKA_MONTHS = [
+  'Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha',
+  'Shravana', 'Bhadra', 'Ashvina', 'Kartika',
+  'Agrahayana', 'Pausha', 'Magha', 'Phalguna',
+];
+
+function getIndianNationalCalendar(year, month, day) {
+  const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const currentUtc = Date.UTC(year, month - 1, day);
+  const chaitra1ThisYear = Date.UTC(year, 2, isLeap(year) ? 21 : 22);
+
+  let sakaYear;
+  let startUtc;
+  let chaitraDays;
+  if (currentUtc >= chaitra1ThisYear) {
+    sakaYear = year - 78;
+    startUtc = chaitra1ThisYear;
+    chaitraDays = isLeap(year) ? 31 : 30;
+  } else {
+    sakaYear = year - 79;
+    const prevYear = year - 1;
+    startUtc = Date.UTC(prevYear, 2, isLeap(prevYear) ? 21 : 22);
+    chaitraDays = isLeap(prevYear) ? 31 : 30;
+  }
+
+  let dayOffset = Math.floor((currentUtc - startUtc) / 86400000);
+  const monthLengths = [chaitraDays, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30];
+  let mIdx = 0;
+  while (mIdx < 11 && dayOffset >= monthLengths[mIdx]) {
+    dayOffset -= monthLengths[mIdx];
+    mIdx++;
+  }
+
+  return {
+    year: sakaYear,
+    month: NATIONAL_SAKA_MONTHS[mIdx],
+    day: dayOffset + 1,
+  };
+}
+
+function detectRecommendedCalendarType(placeName, lat, lng) {
+  const place = (placeName || '').toLowerCase();
+  if (
+    place.includes('bengal') ||
+    place.includes('kolkata') ||
+    place.includes('calcutta') ||
+    place.includes('howrah') ||
+    place.includes('siliguri') ||
+    place.includes('durgapur') ||
+    place.includes('tripura') ||
+    place.includes('agartala') ||
+    place.includes('assam') ||
+    place.includes('guwahati')
+  ) {
+    return 'bengaliBangabda';
+  }
+  if (
+    place.includes('maharashtra') ||
+    place.includes('mumbai') ||
+    place.includes('pune') ||
+    place.includes('nagpur') ||
+    place.includes('nashik') ||
+    place.includes('karnataka') ||
+    place.includes('bengaluru') ||
+    place.includes('bangalore') ||
+    place.includes('telangana') ||
+    place.includes('hyderabad') ||
+    place.includes('andhra') ||
+    place.includes('goa')
+  ) {
+    return 'shakaAmanta';
+  }
+  // Approximate bounding box for West Bengal if placeName is empty
+  if (lat >= 21.5 && lat <= 27.2 && lng >= 85.8 && lng <= 89.9) {
+    return 'bengaliBangabda';
+  }
+  return 'vikramPurnimanta';
+}
+
+function buildMultiCalendars({
+  year,
+  month,
+  day,
+  sunSignIndex,
+  samvatData,
+  lunarMonthData,
+  sankrantiData,
+  currentTithiName,
+  currentPaksha,
+  placeName,
+  lat,
+  lng,
+}) {
+  const pakshaShort = currentPaksha.replace(' Paksha', '');
+  const recommendedType = detectRecommendedCalendarType(placeName, lat, lng);
+
+  // 1. Vikram Samvat (Purnimanta - North India)
+  const vikramPurnimanta = {
+    key: 'vikramPurnimanta',
+    label: 'Vikram Samvat',
+    subLabel: 'Purnimanta • North India',
+    year: samvatData.vikramSamvat,
+    month: lunarMonthData.purnimantaMonth,
+    paksha: currentPaksha,
+    tithi: currentTithiName,
+    display: `${lunarMonthData.purnimantaMonth} ${pakshaShort} ${currentTithiName}, VS ${samvatData.vikramSamvat}`,
+  };
+
+  // 2. Shaka Samvat (Amanta - Maharashtra & South/West India)
+  const shakaAmanta = {
+    key: 'shakaAmanta',
+    label: 'Shaka Samvat',
+    subLabel: 'Amanta • West & South India',
+    year: samvatData.sakaSamvat,
+    month: lunarMonthData.amantaMonth,
+    paksha: currentPaksha,
+    tithi: currentTithiName,
+    display: `${lunarMonthData.amantaMonth} ${pakshaShort} ${currentTithiName}, Shaka ${samvatData.sakaSamvat}`,
+  };
+
+  // 3. Bangabda (Bengali Solar Calendar)
+  const bengaliMonth = BENGALI_MONTHS[sunSignIndex];
+  const isBeforePohelaBoishakh = month < 4 || (month === 4 && sunSignIndex === 11);
+  const bangabdaYear = isBeforePohelaBoishakh ? year - 594 : year - 593;
+  let solarDay = 1;
+  try {
+    const prevDateStr = sankrantiData?.previousSankranti?.date;
+    const prevTimeStr = sankrantiData?.previousSankranti?.time || '';
+    if (prevDateStr) {
+      const [py, pm, pd] = prevDateStr.split('-').map((n) => parseInt(n, 10));
+      const diff = Math.floor(
+        (Date.UTC(year, month - 1, day) - Date.UTC(py, pm - 1, pd)) / 86400000
+      );
+      if (Number.isFinite(diff) && diff >= 0 && diff <= 32) {
+        const isAfterMorning =
+          prevTimeStr.includes('PM') ||
+          (() => {
+            const m = prevTimeStr.match(/^(\d+):/);
+            return m ? parseInt(m[1], 10) >= 6 && parseInt(m[1], 10) < 12 : false;
+          })();
+        solarDay = isAfterMorning && diff > 0 ? diff : diff + 1;
+      }
+    }
+  } catch (_) { }
+
+  const bengaliBangabda = {
+    key: 'bengaliBangabda',
+    label: 'Bengali (Bangabda)',
+    subLabel: 'Solar • West Bengal & East',
+    year: bangabdaYear,
+    month: bengaliMonth,
+    day: solarDay,
+    display: `${solarDay} ${bengaliMonth}, ${bangabdaYear} Bangabda`,
+  };
+
+  // 4. Vira Nirvana Samvat (Jain Calendar - Kartik Shukla Pratipada era)
+  const viraNirvanaYear = samvatData.vikramSamvatKartikaSukladi + 470;
+  const jainViraNirvana = {
+    key: 'jainViraNirvana',
+    label: 'Jain (Vira Nirvana)',
+    subLabel: 'Vira Nirvana Samvat • Pan-India',
+    year: viraNirvanaYear,
+    month: lunarMonthData.purnimantaMonth,
+    paksha: currentPaksha,
+    tithi: currentTithiName,
+    display: `${lunarMonthData.purnimantaMonth} ${pakshaShort} ${currentTithiName}, VNS ${viraNirvanaYear}`,
+  };
+
+  // 5. Indian National Calendar (Saka 1957 Official)
+  const natSaka = getIndianNationalCalendar(year, month, day);
+  const nationalSaka = {
+    key: 'nationalSaka',
+    label: 'National Saka',
+    subLabel: 'Official Indian Calendar',
+    year: natSaka.year,
+    month: natSaka.month,
+    day: natSaka.day,
+    display: `${natSaka.day} ${natSaka.month}, ${natSaka.year} Saka`,
+  };
+
+  return {
+    recommendedType,
+    vikramPurnimanta,
+    shakaAmanta,
+    bengaliBangabda,
+    jainViraNirvana,
+    nationalSaka,
+  };
+}
 
 function calculateDrikPanchang(options = {}) {
   const {
@@ -1170,6 +1606,33 @@ function calculateDrikPanchang(options = {}) {
     sankrantiData.nextSankranti.date
   );
 
+  const calendars = buildMultiCalendars({
+    year,
+    month,
+    day,
+    sunSignIndex,
+    samvatData,
+    lunarMonthData,
+    sankrantiData,
+    currentTithiName,
+    currentPaksha,
+    placeName,
+    lat,
+    lng,
+  });
+
+  const calendarFestivals = getCalendarSpecificFestivals({
+    festivalTithiNum,
+    festivalPaksha,
+    amantaMonth: lunarMonthData.amantaMonth,
+    purnimantaMonth: lunarMonthData.purnimantaMonth,
+    nakshatraIndex,
+    isAdhik: lunarMonthData.isAdhik,
+    gregorianDate: { year, month, day },
+    calendars,
+    generalFestivals: festivals,
+  });
+
   const dayDurationHours = sunTimes.sunsetHour - sunTimes.sunriseHour;
   const dayH = Math.floor(dayDurationHours);
   const dayM = Math.round((dayDurationHours - dayH) * 60);
@@ -1235,6 +1698,8 @@ function calculateDrikPanchang(options = {}) {
     },
 
     solarMonth: sankrantiData.currentSolarMonth,
+    calendars,
+    calendarFestivals,
     sankranti: {
       previous: {
         name: sankrantiData.previousSankranti.name,
@@ -1274,7 +1739,17 @@ function calculateDrikPanchang(options = {}) {
 function getMonthlyCalendar(year, month, options = {}) {
   const {
     lat = 28.6139, lng = 77.2090, tzOffsetHours = 5.5,
+    calendarType = null,
   } = options;
+
+  const validCalendarTypes = [
+    'vikramPurnimanta',
+    'shakaAmanta',
+    'bengaliBangabda',
+    'jainViraNirvana',
+    'nationalSaka',
+  ];
+  const activeFilter = validCalendarTypes.includes(calendarType) ? calendarType : null;
 
   const daysInMonth = new Date(year, month, 0).getDate();
   const calendarDays = [];
@@ -1289,27 +1764,59 @@ function getMonthlyCalendar(year, month, options = {}) {
       tzOffsetHours,
       includeChoghadiya: false,
     });
-    calendarDays.push({
-      date: panchang.date,
-      day: panchang.dayOfWeek,
-      dayNumber: d,
-      vikramSamvat: {
-        year: panchang.vikramSamvat.year,
-        samvatsara: panchang.vikramSamvat.samvatsara.name,
-      },
-      lunarMonth: {
-        amanta: panchang.lunarMonth.amanta,
-        purnimanta: panchang.lunarMonth.purnimanta,
-        paksha: panchang.lunarMonth.paksha,
-        isAdhik: panchang.lunarMonth.isAdhikMaas,
-      },
-      tithi: panchang.udayaTithi,
-      festivalTithi: panchang.fiveLimbs?.tithi?.festivalTithi || panchang.udayaTithi,
-      nakshatra: panchang.nakshatra,
-      festivals: panchang.festivals,
-      sunrise: panchang.sunrise,
-      sunset: panchang.sunset,
-    });
+
+    const filteredFestivals = activeFilter
+      ? (panchang.calendarFestivals?.[activeFilter] || panchang.festivals)
+      : panchang.festivals;
+
+    const filteredCalendars = activeFilter
+      ? {
+        recommendedType: panchang.calendars?.recommendedType || 'vikramPurnimanta',
+        [activeFilter]: panchang.calendars?.[activeFilter],
+      }
+      : panchang.calendars;
+
+    const filteredCalendarFestivals = activeFilter
+      ? { [activeFilter]: filteredFestivals }
+      : panchang.calendarFestivals;
+
+    if (activeFilter) {
+      calendarDays.push({
+        date: panchang.date,
+        day: panchang.dayOfWeek,
+        dayNumber: d,
+        tithi: panchang.udayaTithi,
+        nakshatra: panchang.nakshatra,
+        sunrise: panchang.sunrise,
+        sunset: panchang.sunset,
+        calendar: panchang.calendars?.[activeFilter],
+        festivals: filteredFestivals,
+      });
+    } else {
+      calendarDays.push({
+        date: panchang.date,
+        day: panchang.dayOfWeek,
+        dayNumber: d,
+        vikramSamvat: {
+          year: panchang.vikramSamvat.year,
+          samvatsara: panchang.vikramSamvat.samvatsara.name,
+        },
+        lunarMonth: {
+          amanta: panchang.lunarMonth.amanta,
+          purnimanta: panchang.lunarMonth.purnimanta,
+          paksha: panchang.lunarMonth.paksha,
+          isAdhik: panchang.lunarMonth.isAdhikMaas,
+        },
+        tithi: panchang.udayaTithi,
+        festivalTithi: panchang.fiveLimbs?.tithi?.festivalTithi || panchang.udayaTithi,
+        nakshatra: panchang.nakshatra,
+        festivals: filteredFestivals,
+        calendarFestivals: filteredCalendarFestivals,
+        sunrise: panchang.sunrise,
+        sunset: panchang.sunset,
+        calendars: filteredCalendars,
+      });
+    }
   }
 
   const midDay = calendarDays[Math.floor(calendarDays.length / 2)];
@@ -1317,6 +1824,8 @@ function getMonthlyCalendar(year, month, options = {}) {
     gregorianYear: year,
     gregorianMonth: month,
     totalDays: daysInMonth,
+    calendarType: activeFilter || 'all',
+    recommendedType: activeFilter || midDay.calendars?.recommendedType || 'vikramPurnimanta',
     location: {
       latitude: lat,
       longitude: lng,
@@ -1324,9 +1833,13 @@ function getMonthlyCalendar(year, month, options = {}) {
       source: options.locationSource || 'default',
       placeName: options.placeName || (lat === 28.6139 && lng === 77.2090 ? 'New Delhi, India' : `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`),
     },
-    primaryVikramSamvatYear: midDay.vikramSamvat.year,
-    primarySamvatsara: midDay.vikramSamvat.samvatsara,
-    primaryLunarMonth: midDay.lunarMonth,
+    ...(activeFilter
+      ? { primaryCalendar: midDay.calendar }
+      : {
+        primaryVikramSamvatYear: midDay.vikramSamvat.year,
+        primarySamvatsara: midDay.vikramSamvat.samvatsara,
+        primaryLunarMonth: midDay.lunarMonth,
+      }),
     days: calendarDays,
   };
 }

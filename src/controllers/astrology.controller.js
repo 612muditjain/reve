@@ -212,6 +212,7 @@ const getKundli = async (req, res, next) => {
       if (['general', 'basic', 'charts', 'chart', 'dasha', 'dosha', 'remedies', 'all'].includes(tab)) {
         fullReport = calculateCompleteAdvancedAstrology({
           personName: name,
+          gender: params.gender || 'male',
           dateOfBirth: dobStr,
           timeOfBirth,
           placeOfBirth: params.placeOfBirth || 'Bhilwara, India',
@@ -288,8 +289,9 @@ const getMyKundli = async (req, res, next) => {
     const lat = params.latitude || params.lat || 28.6139;
     const lng = params.longitude || params.lng || 77.2090;
 
+    const gender = (params.gender || 'male').toString().toLowerCase();
     const dobStr = dob.toISOString().split('T')[0];
-    const cacheKey = `kundli_${dobStr}_${hour}_${minute}_${Number(lat).toFixed(4)}_${Number(lng).toFixed(4)}_tab_${tab}`;
+    const cacheKey = `kundli_${dobStr}_${hour}_${minute}_${Number(lat).toFixed(4)}_${Number(lng).toFixed(4)}_${gender}_tab_${tab}`;
 
     let cachedData = null;
     let fromCache = false;
@@ -320,6 +322,7 @@ const getMyKundli = async (req, res, next) => {
       if (['general', 'basic', 'charts', 'chart', 'dasha', 'dosha', 'remedies', 'all'].includes(tab)) {
         fullReport = calculateCompleteAdvancedAstrology({
           personName: userName,
+          gender,
           dateOfBirth: dobStr,
           timeOfBirth: timeOfBirthStr,
           placeOfBirth,
@@ -330,6 +333,7 @@ const getMyKundli = async (req, res, next) => {
 
       const userProfile = {
         name: userName,
+        gender,
         dateOfBirth: dobStr,
         timeOfBirth: timeOfBirthStr,
         placeOfBirth,

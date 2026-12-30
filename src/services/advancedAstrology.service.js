@@ -82,6 +82,7 @@ function calculateCompleteAdvancedAstrology(bodyParams) {
     longitude,
     personName,
     name,
+    gender,
     timezone,
   } = bodyParams;
 
@@ -195,6 +196,7 @@ function calculateCompleteAdvancedAstrology(bodyParams) {
     lat,
     lng,
     timezone: tz,
+    gender: gender || 'male',
   });
 
   // =========================================================================

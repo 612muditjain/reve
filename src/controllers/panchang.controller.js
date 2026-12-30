@@ -214,7 +214,11 @@ const getMonthlyCalendarController = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid month (1-12).' });
     }
 
-    const calendarData = getMonthlyPanchangCalendar(year, month, locationOptions);
+    const calendarType = req.query?.calendarType || req.body?.calendarType;
+    const calendarData = getMonthlyPanchangCalendar(year, month, {
+      ...locationOptions,
+      ...(calendarType ? { calendarType } : {}),
+    });
     res.json({ success: true, data: calendarData });
   } catch (error) {
     next(error);
