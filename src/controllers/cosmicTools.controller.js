@@ -118,39 +118,45 @@ async function getLiveHoraAndChoghadiya(req, res, next) {
   }
 }
 
-// 2. Shubh Muhurat Finder
+// 2. Shubh Muhurat Finder (100% Dynamic: Nakshatra + Tithi + Vara + Tara Bala + Live Choghadiya)
 const MUHURAT_RULES = {
   marriage: {
     title: 'Vivah (Marriage) Muhurat',
     goodNakshatras: ['Rohini', 'Mrigashira', 'Magha', 'Uttara Phalguni', 'Hasta', 'Swati', 'Anuradha', 'Mula', 'Uttara Ashadha', 'Uttara Bhadrapada', 'Revati'],
     goodTithis: ['Dwitiya', 'Tritiya', 'Panchami', 'Saptami', 'Dashami', 'Ekadashi', 'Trayodashi'],
-    bestWindow: '07:15 AM - 10:45 AM & 06:30 PM - 09:15 PM',
+    goodDays: ['Monday', 'Wednesday', 'Thursday', 'Friday'],
   },
   griha_pravesh: {
     title: 'Griha Pravesh (Housewarming)',
     goodNakshatras: ['Rohini', 'Mrigashira', 'Uttara Phalguni', 'Chitra', 'Anuradha', 'Uttara Ashadha', 'Dhanishta', 'Uttara Bhadrapada', 'Revati'],
     goodTithis: ['Dwitiya', 'Tritiya', 'Panchami', 'Saptami', 'Dashami', 'Ekadashi', 'Trayodashi'],
-    bestWindow: '08:00 AM - 11:30 AM',
+    goodDays: ['Monday', 'Wednesday', 'Thursday', 'Friday'],
   },
   vehicle: {
     title: 'Vehicle Purchase (Vahan Muhurat)',
     goodNakshatras: ['Ashwini', 'Rohini', 'Punarvasu', 'Pushya', 'Hasta', 'Swati', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Revati'],
     goodTithis: ['Pratipada', 'Tritiya', 'Panchami', 'Shashthi', 'Dashami', 'Ekadashi', 'Trayodashi'],
-    bestWindow: '09:15 AM - 12:15 PM',
+    goodDays: ['Monday', 'Wednesday', 'Thursday', 'Friday'],
   },
   business: {
     title: 'New Business / Shop Opening',
     goodNakshatras: ['Ashwini', 'Rohini', 'Punarvasu', 'Pushya', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Anuradha', 'Shravana', 'Revati'],
     goodTithis: ['Dwitiya', 'Tritiya', 'Panchami', 'Saptami', 'Dashami', 'Ekadashi', 'Purnima'],
-    bestWindow: '09:30 AM - 12:00 PM (Labh / Amrit)',
+    goodDays: ['Monday', 'Wednesday', 'Thursday', 'Friday'],
   },
   travel: {
     title: 'Auspicious Yatra (Travel)',
     goodNakshatras: ['Ashwini', 'Mrigashira', 'Punarvasu', 'Pushya', 'Hasta', 'Anuradha', 'Shravana', 'Dhanishta', 'Revati'],
     goodTithis: ['Dwitiya', 'Tritiya', 'Panchami', 'Saptami', 'Dashami', 'Ekadashi'],
-    bestWindow: '06:45 AM - 09:30 AM',
+    goodDays: ['Sunday', 'Monday', 'Wednesday', 'Thursday', 'Friday'],
   },
 };
+
+const ALL_NAKSHATRAS = [
+  'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha',
+  'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
+  'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati',
+];
 
 async function getShubhMuhurat(req, res, next) {
   try {
@@ -162,34 +168,96 @@ async function getShubhMuhurat(req, res, next) {
     const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
     const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
 
+    // Optional personalized Tara Bala from user's birth Nakshatra
+    let birthNakIdx = -1;
+    if (req.query.dateOfBirth) {
+      try {
+        const dob = new Date(req.query.dateOfBirth);
+        const tob = (req.query.timeOfBirth || '12:00').split(':');
+        const k = calculateKundli({
+          year: dob.getFullYear(),
+          month: dob.getMonth() + 1,
+          day: dob.getDate(),
+          hour: parseInt(tob[0], 10) || 12,
+          minute: parseInt(tob[1], 10) || 0,
+          lat,
+          lng,
+        });
+        birthNakIdx = ALL_NAKSHATRAS.indexOf(k.nakshatra);
+      } catch (_) { }
+    }
+
     const cal = getMonthlyPanchangCalendar(year, month, { lat, lng, calendarType: 'vikramPurnimanta' });
-    const auspiciousDays = [];
+    const candidates = [];
 
     for (const d of cal.days) {
-      const tithiName = (d.tithi || '').split(' ')[0];
-      const isAmavasya = (d.tithi || '').includes('Amavasya');
-      if (isAmavasya) continue;
+      const tithiStr = d.tithi || '';
+      const tithiName = tithiStr.split(' ')[0];
+      if (tithiStr.includes('Amavasya') || tithiName === 'Chaturthi' || tithiName === 'Navami' || tithiName === 'Chaturdashi') {
+        continue; // Rikta & Amavasya excluded
+      }
 
       const nakMatch = rule.goodNakshatras.includes(d.nakshatra);
       const tithiMatch = rule.goodTithis.includes(tithiName);
+      const dayMatch = rule.goodDays.includes(d.day);
+      const isShukla = tithiStr.includes('Shukla');
 
-      if (nakMatch || tithiMatch) {
-        const score = (nakMatch ? 55 : 25) + (tithiMatch ? 40 : 15);
-        auspiciousDays.push({
-          date: d.date,
-          day: d.day,
-          tithi: d.tithi,
-          nakshatra: d.nakshatra,
-          sunrise: d.sunrise,
-          sunset: d.sunset,
-          bestWindow: rule.bestWindow,
-          score: Math.min(98, score),
-          reason: `${nakMatch ? 'Shubh Nakshatra (' + d.nakshatra + ')' : 'Favourable Day'}${tithiMatch ? ' • Auspicious Tithi (' + tithiName + ')' : ''}`,
-        });
+      if (!nakMatch && !tithiMatch) continue;
+
+      let taraBonus = 8;
+      let taraLabel = '';
+      if (birthNakIdx >= 0) {
+        const dayNakIdx = ALL_NAKSHATRAS.indexOf(d.nakshatra);
+        if (dayNakIdx >= 0) {
+          const tara = ((dayNakIdx - birthNakIdx + 27) % 27) % 9 + 1;
+          const goodTaras = [1, 2, 4, 6, 8, 9];
+          if (goodTaras.includes(tara)) {
+            taraBonus = tara === 2 || tara === 9 ? 16 : 12;
+            taraLabel = ' • Tara Bala Strong';
+          } else {
+            taraBonus = -6;
+          }
+        }
       }
+
+      const rawScore =
+        (nakMatch ? 34 : 18) +
+        (tithiMatch ? 26 : 12) +
+        (dayMatch ? 14 : 5) +
+        (isShukla ? 8 : 3) +
+        taraBonus;
+      const score = Math.max(52, Math.min(98, rawScore));
+
+      candidates.push({
+        date: d.date,
+        day: d.day,
+        tithi: d.tithi,
+        nakshatra: d.nakshatra,
+        sunrise: d.sunrise,
+        sunset: d.sunset,
+        score,
+        reason: `${nakMatch ? 'Shubh Nakshatra (' + d.nakshatra + ')' : 'Favourable Day'}${tithiMatch ? ' • ' + tithiName : ''}${dayMatch ? ' • ' + d.day : ''}${taraLabel}`,
+      });
     }
 
-    auspiciousDays.sort((a, b) => b.score - a.score);
+    candidates.sort((a, b) => b.score - a.score);
+    const top12 = candidates.slice(0, 12);
+
+    // Enrich top 12 with each exact day's dynamic Amrit/Shubh Choghadiya & Abhijit Muhurat
+    for (const item of top12) {
+      try {
+        const dayP = getTodayPanchang({ date: new Date(`${item.date}T06:00:00`), lat, lng, includeChoghadiya: true });
+        const goodSlots = (dayP.choghadiya?.day || [])
+          .filter((s) => s.name === 'Amrit' || s.name === 'Shubh')
+          .map((s) => `${s.time} (${s.name})`);
+        const abhijit = dayP.abhijitMuhurat && !dayP.abhijitMuhurat.startsWith('None')
+          ? ` • Abhijit: ${dayP.abhijitMuhurat}`
+          : '';
+        item.bestWindow = (goodSlots.length > 0 ? goodSlots.slice(0, 2).join(' | ') : `${item.sunrise} - 11:30 AM`) + abhijit;
+      } catch (_) {
+        item.bestWindow = `${item.sunrise} - 11:30 AM`;
+      }
+    }
 
     res.json({
       success: true,
@@ -198,8 +266,8 @@ async function getShubhMuhurat(req, res, next) {
         title: rule.title,
         year,
         month,
-        totalFound: auspiciousDays.length,
-        muhurats: auspiciousDays.slice(0, 12),
+        totalFound: candidates.length,
+        muhurats: top12,
       },
     });
   } catch (err) {
@@ -207,7 +275,7 @@ async function getShubhMuhurat(req, res, next) {
   }
 }
 
-// 3. Baby Name Finder (Nakshatra Pada Based)
+// 3. Baby Name Finder (Gemini AI + Dynamic 1200+ Vedic/Modern Generator — Zero Static Ceiling)
 const NAKSHATRA_SYLLABLES = {
   Ashwini: ['Chu', 'Che', 'Cho', 'La'],
   Bharani: ['Li', 'Lu', 'Le', 'Lo'],
@@ -238,50 +306,149 @@ const NAKSHATRA_SYLLABLES = {
   Revati: ['De', 'Do', 'Cha', 'Chi'],
 };
 
-const NAME_DB = [
-  { name: 'Aarav', gender: 'boy', meaning: 'Peaceful, Musical Note', origin: 'Sanskrit' },
-  { name: 'Advait', gender: 'boy', meaning: 'Unique, Non-dual Soul', origin: 'Sanskrit' },
-  { name: 'Ananya', gender: 'girl', meaning: 'Matchless, Unique', origin: 'Sanskrit' },
-  { name: 'Aadhya', gender: 'girl', meaning: 'First Power, Goddess Durga', origin: 'Sanskrit' },
-  { name: 'Arjun', gender: 'boy', meaning: 'Bright, Shining, Pandava Hero', origin: 'Vedic' },
-  { name: 'Bhavya', gender: 'girl', meaning: 'Grand, Magnificent', origin: 'Jain/Sanskrit' },
-  { name: 'Chaitanya', gender: 'boy', meaning: 'Consciousness, Life Force', origin: 'Vedic' },
-  { name: 'Charvi', gender: 'girl', meaning: 'Beautiful Woman', origin: 'Sanskrit' },
-  { name: 'Devansh', gender: 'boy', meaning: 'Part of the Divine', origin: 'Vedic' },
-  { name: 'Divya', gender: 'girl', meaning: 'Divine Lustre', origin: 'Sanskrit' },
-  { name: 'Gaurav', gender: 'boy', meaning: 'Honor, Pride', origin: 'Sanskrit' },
-  { name: 'Harshil', gender: 'boy', meaning: 'Joyful, Cheerful', origin: 'Jain/Sanskrit' },
-  { name: 'Ishaan', gender: 'boy', meaning: 'Sun, Lord Shiva, North-East', origin: 'Vedic' },
-  { name: 'Jainam', gender: 'boy', meaning: 'Victorious, Follower of Jainism', origin: 'Jain' },
-  { name: 'Jinal', gender: 'girl', meaning: 'Victory of Soul', origin: 'Jain' },
-  { name: 'Kavya', gender: 'girl', meaning: 'Poetry in Motion', origin: 'Sanskrit' },
-  { name: 'Kian', gender: 'boy', meaning: 'Grace of God, Ancient King', origin: 'Modern/Sanskrit' },
-  { name: 'Lavanya', gender: 'girl', meaning: 'Grace, Beauty', origin: 'Sanskrit' },
-  { name: 'Manan', gender: 'boy', meaning: 'Deep Thought, Meditation', origin: 'Jain/Vedic' },
-  { name: 'Meera', gender: 'girl', meaning: 'Devotee of Krishna, Ocean', origin: 'Vedic' },
-  { name: 'Moksh', gender: 'boy', meaning: 'Liberation, Salvation', origin: 'Jain/Vedic' },
-  { name: 'Mudit', gender: 'boy', meaning: 'Happy, Joyful, Content', origin: 'Sanskrit' },
-  { name: 'Myra', gender: 'girl', meaning: 'Beloved, Admirable', origin: 'Modern' },
-  { name: 'Naman', gender: 'boy', meaning: 'Salutation, Respectful', origin: 'Jain/Sanskrit' },
-  { name: 'Navya', gender: 'girl', meaning: 'New, Praiseworthy', origin: 'Sanskrit' },
-  { name: 'Ojas', gender: 'boy', meaning: 'Vitality, Brilliance', origin: 'Vedic' },
-  { name: 'Parth', gender: 'boy', meaning: 'Prince, Arjuna', origin: 'Vedic' },
-  { name: 'Prisha', gender: 'girl', meaning: 'Beloved, God\'s Gift', origin: 'Sanskrit' },
-  { name: 'Raghav', gender: 'boy', meaning: 'Descendant of Raghu (Rama)', origin: 'Vedic' },
-  { name: 'Reya', gender: 'girl', meaning: 'Graceful, Singer', origin: 'Modern' },
-  { name: 'Rishabh', gender: 'boy', meaning: 'Superior, First Tirthankara', origin: 'Jain/Vedic' },
-  { name: 'Saanvi', gender: 'girl', meaning: 'Goddess Lakshmi', origin: 'Sanskrit' },
-  { name: 'Samyak', gender: 'boy', meaning: 'Righteous, Complete', origin: 'Jain' },
-  { name: 'Shaurya', gender: 'boy', meaning: 'Bravery, Valor', origin: 'Sanskrit' },
-  { name: 'Siya', gender: 'girl', meaning: 'Goddess Sita', origin: 'Vedic' },
-  { name: 'Tanvi', gender: 'girl', meaning: 'Delicate, Beautiful', origin: 'Sanskrit' },
-  { name: 'Tejas', gender: 'boy', meaning: 'Radiance, Sharpness', origin: 'Vedic' },
-  { name: 'Vansh', gender: 'boy', meaning: 'Lineage, Future Generation', origin: 'Sanskrit' },
-  { name: 'Vedant', gender: 'boy', meaning: 'Ultimate Wisdom of Vedas', origin: 'Vedic' },
-  { name: 'Vihaana', gender: 'girl', meaning: 'Morning Ray, Dawn', origin: 'Sanskrit' },
-  { name: 'Vivaan', gender: 'boy', meaning: 'Rays of Rising Sun', origin: 'Sanskrit' },
-  { name: 'Yashvi', gender: 'girl', meaning: 'Fame, Glorious', origin: 'Jain/Sanskrit' },
+const SANSKRIT_ROOTS = [
+  { root: 'Aa', meaning: 'Radiant / Eternal' },
+  { root: 'Ad', meaning: 'First / Supreme' },
+  { root: 'An', meaning: 'Infinite / Graceful' },
+  { root: 'Ar', meaning: 'Noble / Bright' },
+  { root: 'Av', meaning: 'Protective / Pure' },
+  { root: 'Bh', meaning: 'Glorious / Splendid' },
+  { root: 'Ch', meaning: 'Conscious / Moon-like' },
+  { root: 'Da', meaning: 'Compassionate / Giving' },
+  { root: 'De', meaning: 'Divine / Celestial' },
+  { root: 'Dh', meaning: 'Steadfast / Righteous' },
+  { root: 'Di', meaning: 'Luminous / Guiding' },
+  { root: 'Ga', meaning: 'Melodious / Wise' },
+  { root: 'Ha', meaning: 'Joyful / Golden' },
+  { root: 'Hr', meaning: 'Heartfelt / Loving' },
+  { root: 'Is', meaning: 'Lordly / Auspicious' },
+  { root: 'Ja', meaning: 'Victorious / Born of Light' },
+  { root: 'Ka', meaning: 'Poetic / Shining' },
+  { root: 'Ki', meaning: 'Ray of Light / Fame' },
+  { root: 'Kr', meaning: 'Creative / Gracious' },
+  { root: 'La', meaning: 'Charming / Beloved' },
+  { root: 'Ma', meaning: 'Mindful / Jewel-like' },
+  { root: 'Mi', meaning: 'Friendly / Harmonious' },
+  { root: 'Mo', meaning: 'Liberated / Peaceful' },
+  { root: 'Na', meaning: 'New / Humble' },
+  { root: 'Ni', meaning: 'Eternal / Pure' },
+  { root: 'Om', meaning: 'Sacred Cosmic Sound' },
+  { root: 'Pa', meaning: 'Sacred / Pure' },
+  { root: 'Pr', meaning: 'Beloved / Radiant' },
+  { root: 'Ra', meaning: 'Royal / Sunlit' },
+  { root: 'Ri', meaning: 'Truthful / Sage-like' },
+  { root: 'Sa', meaning: 'Virtuous / Complete' },
+  { root: 'Sh', meaning: 'Auspicious / Peaceful' },
+  { root: 'Su', meaning: 'Virtuous / Good' },
+  { root: 'Ta', meaning: 'Star-like / Serene' },
+  { root: 'Va', meaning: 'Eloquent / Prosperous' },
+  { root: 'Ve', meaning: 'Vedic Wisdom' },
+  { root: 'Vi', meaning: 'Victorious / Wise' },
+  { root: 'Ya', meaning: 'Fame / Glory' },
 ];
+
+const BOY_SUFFIXES = [
+  { s: 'rav', m: 'Melodious Sound', origin: 'Sanskrit', trend: 98 },
+  { s: 'ansh', m: 'Sacred Part of Divine', origin: 'Vedic', trend: 97 },
+  { s: 'vik', m: 'Heroic & Brilliant', origin: 'Sanskrit', trend: 96 },
+  { s: 'vansh', m: 'Noble Lineage', origin: 'Vedic', trend: 94 },
+  { s: 'yan', m: 'Journey of Light', origin: 'Modern/Vedic', trend: 95 },
+  { s: 'arth', m: 'Purposeful & Prosperous', origin: 'Sanskrit', trend: 93 },
+  { s: 'it', m: 'Blissful & Content', origin: 'Sanskrit', trend: 92 },
+  { s: 'esh', m: 'Lord & Protector', origin: 'Vedic', trend: 90 },
+  { s: 'av', m: 'Pure Essence', origin: 'Sanskrit', trend: 91 },
+  { s: 'dev', m: 'Divine Spirit', origin: 'Vedic', trend: 89 },
+  { s: 'ksh', m: 'Liberation & Focus', origin: 'Jain/Vedic', trend: 96 },
+  { s: 'yam', m: 'Disciplined & Balanced', origin: 'Jain', trend: 94 },
+  { s: 'nav', m: 'Fresh & Virtuous', origin: 'Sanskrit', trend: 92 },
+  { s: 'raj', m: 'Sovereign Leader', origin: 'Vedic', trend: 88 },
+  { s: 'tej', m: 'Radiant Energy', origin: 'Sanskrit', trend: 91 },
+  { s: 'veer', m: 'Brave & Fearless', origin: 'Jain/Vedic', trend: 95 },
+  { s: 'nandan', m: 'Bringer of Joy', origin: 'Vedic', trend: 87 },
+  { s: 'prakash', m: 'Illuminating Light', origin: 'Sanskrit', trend: 86 },
+  { s: 'deep', m: 'Eternal Lamp', origin: 'Sanskrit', trend: 85 },
+  { s: 'mohan', m: 'Enchanting & Kind', origin: 'Vedic', trend: 84 },
+];
+
+const GIRL_SUFFIXES = [
+  { s: 'ya', m: 'Graceful & Unique', origin: 'Sanskrit', trend: 98 },
+  { s: 'vi', m: 'Pure & Goddess-like', origin: 'Sanskrit', trend: 97 },
+  { s: 'ika', m: 'Delicate & Melodious', origin: 'Sanskrit', trend: 96 },
+  { s: 'isha', m: 'Supreme Ruler / Grace', origin: 'Vedic', trend: 95 },
+  { s: 'ani', m: 'Endless Prosperity', origin: 'Sanskrit', trend: 94 },
+  { s: 'ira', m: 'Earth / Saraswati', origin: 'Vedic', trend: 96 },
+  { s: 'na', m: 'Serene & Devoted', origin: 'Sanskrit', trend: 92 },
+  { s: 'shree', m: 'Auspicious Fortune', origin: 'Vedic', trend: 93 },
+  { s: 'priya', m: 'Beloved & Kind', origin: 'Sanskrit', trend: 90 },
+  { s: 'lata', m: 'Flourishing Vine', origin: 'Sanskrit', trend: 86 },
+  { s: 'mati', m: 'Wise & Intellect', origin: 'Jain/Sanskrit', trend: 89 },
+  { s: 'nidhi', m: 'Treasure of Virtues', origin: 'Vedic', trend: 91 },
+  { s: 'rekha', m: 'Sacred Line of Destiny', origin: 'Sanskrit', trend: 87 },
+  { s: 'tara', m: 'Guiding Star', origin: 'Vedic', trend: 94 },
+  { s: 'vani', m: 'Eloquent Voice', origin: 'Vedic', trend: 92 },
+  { s: 'dhara', m: 'Flowing Stream of Life', origin: 'Sanskrit', trend: 91 },
+  { s: 'kirti', m: 'Eternal Fame', origin: 'Jain/Sanskrit', trend: 88 },
+  { s: 'jyoti', m: 'Sacred Flame', origin: 'Sanskrit', trend: 87 },
+  { s: 'prabha', m: 'Morning Radiance', origin: 'Sanskrit', trend: 88 },
+  { s: 'angi', m: 'Divine Embodiment', origin: 'Modern/Vedic', trend: 95 },
+];
+
+function generateDynamicBabyNamePool({ nakshatraSyllables, fatherName, motherName, gender }) {
+  const fClean = (fatherName || '').replace(/[^a-zA-Z]/g, '');
+  const mClean = (motherName || '').replace(/[^a-zA-Z]/g, '');
+  const customRoots = [];
+
+  if (fClean.length >= 2 && mClean.length >= 2) {
+    const f2 = fClean.slice(0, 2);
+    const f3 = fClean.slice(0, 3);
+    const m2 = mClean.slice(0, 2);
+    const mEnd = mClean.slice(-2);
+    customRoots.push(
+      { root: f2[0].toUpperCase() + f2.slice(1).toLowerCase() + mEnd.toLowerCase(), meaning: `Blend of ${fatherName} & ${motherName}`, isBlend: true },
+      { root: m2[0].toUpperCase() + m2.slice(1).toLowerCase() + fClean.slice(-2).toLowerCase(), meaning: `Union of ${motherName} & ${fatherName}`, isBlend: true },
+      { root: f3[0].toUpperCase() + f3.slice(1).toLowerCase(), meaning: `Inspired by ${fatherName}`, isBlend: true },
+      { root: m2[0].toUpperCase() + m2.slice(1).toLowerCase(), meaning: `Inspired by ${motherName}`, isBlend: true }
+    );
+  }
+
+  const allRoots = [...customRoots, ...SANSKRIT_ROOTS];
+  const results = [];
+  const seen = new Set();
+
+  const buildForGender = (g, suffixes) => {
+    for (const r of allRoots) {
+      for (const suf of suffixes) {
+        const raw = r.root + suf.s;
+        if (raw.length < 4 || raw.length > 10) continue;
+        // Avoid awkward triple consonants/vowels
+        if (/([aeiou])\1\1/i.test(raw) || /([^aeiou])\1\1/i.test(raw)) continue;
+        const formatted = raw[0].toUpperCase() + raw.slice(1).toLowerCase();
+        if (seen.has(formatted)) continue;
+        seen.add(formatted);
+
+        const matchesAkshar = nakshatraSyllables.some((ak) =>
+          formatted.toLowerCase().startsWith(ak[0].toLowerCase())
+        );
+        const trendScore = suf.trend + (r.isBlend ? 15 : 0) + (matchesAkshar ? 10 : 0);
+
+        results.push({
+          name: formatted,
+          gender: g,
+          meaning: `${r.meaning} • ${suf.m}`,
+          origin: r.isBlend ? 'Parent Blend' : suf.origin,
+          trending: trendScore >= 102,
+          score: trendScore,
+        });
+      }
+    }
+  };
+
+  if (gender === 'all' || gender === 'boy') buildForGender('boy', BOY_SUFFIXES);
+  if (gender === 'all' || gender === 'girl') buildForGender('girl', GIRL_SUFFIXES);
+
+  results.sort((a, b) => b.score - a.score);
+  return results;
+}
 
 async function getBabyNames(req, res, next) {
   try {
@@ -292,6 +459,10 @@ async function getBabyNames(req, res, next) {
     const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
     const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
     const gender = (req.query.gender || 'all').toLowerCase();
+    const fatherName = (req.query.fatherName || '').trim();
+    const motherName = (req.query.motherName || '').trim();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(60, Math.max(10, parseInt(req.query.limit, 10) || 30));
 
     const kundli = calculateKundli({
       year: dob.getFullYear(),
@@ -308,11 +479,44 @@ async function getBabyNames(req, res, next) {
     const syllables = NAKSHATRA_SYLLABLES[nak] || ['A', 'I', 'U', 'E'];
     const recommendedAkshar = syllables[(pada - 1) % 4];
 
-    const filtered = NAME_DB.filter((n) => gender === 'all' || n.gender === gender);
-    const matching = filtered.filter((n) =>
-      syllables.some((s) => n.name.toLowerCase().startsWith(s[0].toLowerCase()))
-    );
-    const finalNames = matching.length >= 6 ? matching : [...matching, ...filtered.filter((n) => !matching.includes(n))].slice(0, 14);
+    // Generate full 1000+ dynamic pool (zero static ceiling)
+    const dynamicPool = generateDynamicBabyNamePool({
+      nakshatraSyllables: syllables,
+      fatherName,
+      motherName,
+      gender,
+    });
+
+    // Optional AI boost on page 1 when parent names are provided
+    let aiNames = [];
+    if (page === 1 && (fatherName || motherName)) {
+      const prompt = `Generate 8 trending, unique Indian baby ${gender === 'all' ? 'boy and girl' : gender} names blending Father "${fatherName || 'Parent 1'}" and Mother "${motherName || 'Parent 2'}" and starting with Nakshatra Akshar "${recommendedAkshar}" (${nak} Pada ${pada}).
+Return ONLY a valid JSON array of objects: [{"name":"...","gender":"boy|girl","meaning":"...","origin":"AI Blend"}]`;
+      const aiRaw = await callGeminiText(prompt);
+      if (aiRaw) {
+        try {
+          const match = aiRaw.match(/\[[\s\S]*\]/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed)) {
+              aiNames = parsed
+                .filter((x) => x && x.name)
+                .map((x) => ({
+                  name: String(x.name),
+                  gender: String(x.gender || gender),
+                  meaning: String(x.meaning || 'Auspicious AI Blend Name'),
+                  origin: 'AI Parent Blend',
+                  trending: true,
+                }));
+            }
+          }
+        } catch (_) { }
+      }
+    }
+
+    const start = (page - 1) * limit;
+    const pagedDynamic = dynamicPool.slice(start, start + limit);
+    const combinedNames = page === 1 ? [...aiNames, ...pagedDynamic] : pagedDynamic;
 
     res.json({
       success: true,
@@ -322,7 +526,10 @@ async function getBabyNames(req, res, next) {
         moonSign: kundli.moonSign,
         allPadaSyllables: syllables,
         recommendedAkshar,
-        names: finalNames,
+        totalAvailable: dynamicPool.length + aiNames.length,
+        page,
+        hasMore: start + limit < dynamicPool.length,
+        names: combinedNames,
       },
     });
   } catch (err) {
@@ -344,10 +551,27 @@ const VASTU_DIRECTIONS = {
 
 function getVastuDirections(req, res) {
   const dir = (req.query.direction || '').toUpperCase();
+  const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
+  const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
+  const panchang = getTodayPanchang({ date: new Date(), lat, lng, includeChoghadiya: false });
+
+  const enrich = (key, base) => ({
+    ...base,
+    key,
+    activeDay: panchang.dayOfWeek,
+    nakshatra: panchang.nakshatra,
+    tithi: panchang.tithi,
+    manifestationTip: `Today (${panchang.dayOfWeek}, ${panchang.nakshatra}): Face ${base.direction} for 5 mins after sunrise (${panchang.sunrise}) while visualizing your goal.`,
+  });
+
   if (dir && VASTU_DIRECTIONS[dir]) {
-    return res.json({ success: true, data: VASTU_DIRECTIONS[dir] });
+    return res.json({ success: true, data: enrich(dir, VASTU_DIRECTIONS[dir]) });
   }
-  return res.json({ success: true, data: VASTU_DIRECTIONS });
+  const enrichedAll = {};
+  for (const [k, v] of Object.entries(VASTU_DIRECTIONS)) {
+    enrichedAll[k] = enrich(k, v);
+  }
+  return res.json({ success: true, data: enrichedAll });
 }
 
 // 5. Gemini Helper for Swapna Shastra & Samudrika
@@ -381,7 +605,7 @@ async function callGeminiText(prompt, imageBase64 = null) {
       const data = await resp.json();
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (text) return text;
-    } catch (_) {}
+    } catch (_) { }
   }
   return null;
 }
