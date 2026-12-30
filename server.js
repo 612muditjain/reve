@@ -57,6 +57,7 @@ app.use('/api/v1/reports', require('./src/routes/reports.routes'));
 app.use('/api/v1/location', require('./src/routes/location.routes'));
 app.use('/api/v1/questions', require('./src/routes/questions.routes'));
 app.use('/api/v1/palm', require('./src/routes/palm.routes'));
+app.use('/api/v1/tools', require('./src/routes/cosmicTools.routes'));
 app.use('/api/v1/legal', require('./src/routes/legal.routes'));
 app.use('/api/v1/notifications', require('./src/routes/notification.routes'));
 app.use('/api/v1/activity', require('./src/routes/activity.routes'));
