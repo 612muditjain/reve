@@ -2,6 +2,19 @@
 
 const { getTodayPanchang, getMonthlyPanchangCalendar } = require('../services/panchang.service');
 const { calculateKundli } = require('../services/astrology.service');
+const {
+  getGocharData,
+  getRetrogradeAndEclipseData,
+  getDishaShoolData,
+  getPanchakAndBhadraData,
+} = require('../services/modules/cosmicPhase1.module');
+const {
+  getPrashnaKundliData,
+  getGemstoneAndRudrakshaData,
+  getVratAndUpvasData,
+  getIshtaDevtaData,
+  getTimingHeatmapData,
+} = require('../services/modules/cosmicPhase2.module');
 
 const HORA_SEQUENCE = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
 const DAY_START_PLANET = {
@@ -742,6 +755,220 @@ function getMoleology(req, res) {
   res.json({ success: true, data: MOLEOLOGY_LIST });
 }
 
+// --- Phase 1 Endpoints ---
+function getGocharAndSadeSati(req, res, next) {
+  try {
+    const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
+    const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
+    const data = getGocharData({
+      dateOfBirth: req.query.dateOfBirth,
+      timeOfBirth: req.query.timeOfBirth || '12:00',
+      lat,
+      lng,
+      placeName: req.query.placeName || req.query.placeOfBirth || '',
+    });
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getRetrogradeAndEclipse(req, res, next) {
+  try {
+    const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
+    const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
+    const data = getRetrogradeAndEclipseData({
+      lat,
+      lng,
+      placeName: req.query.placeName || req.query.placeOfBirth || '',
+    });
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getDishaShool(req, res, next) {
+  try {
+    const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
+    const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
+    const data = getDishaShoolData({
+      lat,
+      lng,
+      placeName: req.query.placeName || req.query.placeOfBirth || '',
+    });
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getPanchakAndBhadra(req, res, next) {
+  try {
+    const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
+    const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
+    const data = getPanchakAndBhadraData({
+      lat,
+      lng,
+      placeName: req.query.placeName || req.query.placeOfBirth || '',
+    });
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// --- Phase 2 Endpoints ---
+function getPrashnaKundli(req, res, next) {
+  try {
+    const body = { ...(req.query || {}), ...(req.body || {}) };
+    const data = getPrashnaKundliData(body);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getGemstoneRudraksha(req, res, next) {
+  try {
+    const data = getGemstoneAndRudrakshaData(req.query || {});
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getVratUpvas(req, res, next) {
+  try {
+    const data = getVratAndUpvasData(req.query || {});
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getIshtaDevta(req, res, next) {
+  try {
+    const data = getIshtaDevtaData(req.query || {});
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getTimingHeatmap(req, res, next) {
+  try {
+    const data = getTimingHeatmapData(req.query || {});
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// --- Phase 3 Endpoints ---
+async function analyzeSignatureReading(req, res, next) {
+  try {
+    const { imageBase64, name, gender } = req.body || {};
+    if (!imageBase64) {
+      return res.status(400).json({ success: false, message: 'Signature or handwriting image is required.' });
+    }
+
+    const prompt = `You are a master of Vedic Graphology (Signature & Handwriting Analysis). Analyze the signature/handwriting sample for ${name || 'the seeker'} (${gender || 'person'}) in the photo (slant, size, baseline, pressure, underline, loops, letter spacing).
+Return a warm, clear, structured reading in BOTH English + Hindi covering:
+1. Confidence & Leadership (आत्मविश्वास व नेतृत्व)
+2. Career & Ambition (करियर व महत्वाकांक्षा)
+3. Wealth Flow & Stability (धन प्रवाह व स्थिरता)
+4. One Practical Signature Improvement Tip (सुधार का उपाय)`;
+
+    const aiText = await callGeminiText(prompt, imageBase64);
+    const reading =
+      aiText ||
+      `1. **Confidence & Leadership (आत्मविश्वास व नेतृत्व):** Your signature reflects balanced self-belief and practical decision-making.\n\n2. **Career & Ambition (करियर व महत्वाकांक्षा):** Slight upward baseline movement favors steady professional growth and recognition.\n\n3. **Wealth Flow (धन प्रवाह व स्थिरता):** Clear, legible strokes support trust, financial clarity, and long-term stability.\n\n4. **Signature Tip:** Keep the ending stroke slightly rising (10°–15° upward) and avoid crossing through your own name for smoother progress.`;
+
+    res.json({
+      success: true,
+      data: {
+        reading,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+const DAY_LUCKY_PROFILE = {
+  Sunday: { planet: 'Sun', color: 'Saffron Gold', hex: '#F59E0B', dir: 'East', mantra: 'Om Suryaya Namah', hi: 'ॐ सूर्याय नमः' },
+  Monday: { planet: 'Moon', color: 'Pearl White', hex: '#E2E8F0', dir: 'North-West', mantra: 'Om Somaya Namah', hi: 'ॐ सोमाय नमः' },
+  Tuesday: { planet: 'Mars', color: 'Coral Red', hex: '#EF4444', dir: 'South', mantra: 'Om Mangalaya Namah', hi: 'ॐ मंगलाय नमः' },
+  Wednesday: { planet: 'Mercury', color: 'Emerald Green', hex: '#10B981', dir: 'North', mantra: 'Om Budhaya Namah', hi: 'ॐ बुधाय नमः' },
+  Thursday: { planet: 'Jupiter', color: 'Turmeric Yellow', hex: '#EAB308', dir: 'North-East', mantra: 'Om Gurave Namah', hi: 'ॐ गुरवे नमः' },
+  Friday: { planet: 'Venus', color: 'Royal Ivory / Pink', hex: '#EC4899', dir: 'South-East', mantra: 'Om Shukraya Namah', hi: 'ॐ शुक्राय नमः' },
+  Saturday: { planet: 'Saturn', color: 'Deep Sapphire', hex: '#6366F1', dir: 'West', mantra: 'Om Sham Shanicharaya Namah', hi: 'ॐ शं शनैश्चराय नमः' },
+};
+
+function reduceToSingleDigit(n) {
+  let x = Math.abs(Math.floor(n));
+  while (x > 9) {
+    x = String(x).split('').reduce((a, b) => a + parseInt(b, 10), 0);
+  }
+  return x === 0 ? 9 : x;
+}
+
+function getDailyLuckyCard(req, res, next) {
+  try {
+    const lat = parseFloat(req.query.latitude || req.query.lat) || 28.6139;
+    const lng = parseFloat(req.query.longitude || req.query.lng) || 77.2090;
+    const name = String(req.query.name || 'Seeker').trim();
+    const dob = String(req.query.dateOfBirth || '').trim();
+
+    const now = new Date();
+    const panchang = getTodayPanchang({ date: now, lat, lng, includeChoghadiya: true });
+    const dayInfo = DAY_LUCKY_PROFILE[panchang.dayOfWeek] || DAY_LUCKY_PROFILE.Wednesday;
+
+    // Personal day number from DOB + today's date
+    let mulank = 9;
+    const m = dob.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) mulank = reduceToSingleDigit(parseInt(m[3], 10));
+    const universalDay = reduceToSingleDigit(now.getUTCFullYear() + (now.getUTCMonth() + 1) + now.getUTCDate());
+    const luckyNumber = reduceToSingleDigit(mulank + universalDay);
+
+    const bestSlot = (panchang.choghadiya?.day || []).find((s) => s.name === 'Amrit' || s.name === 'Shubh');
+    const bestTime = bestSlot ? `${bestSlot.time} (${bestSlot.name})` : (panchang.abhijitMuhurat || `${panchang.sunrise} - 11:30 AM`);
+
+    const affirmations = [
+      'Your calm focus turns today’s cosmic energy into lasting success.',
+      'Aligned karma opens unexpected doors — walk forward with clarity.',
+      'Trust divine timing; steady discipline yields golden rewards today.',
+      'Speak with warmth, act with courage, and prosperity follows naturally.',
+      'Today favors mindful choices, gratitude, and brave new steps.',
+    ];
+    const affirmation = affirmations[(luckyNumber + now.getUTCDate()) % affirmations.length];
+
+    res.json({
+      success: true,
+      data: {
+        name,
+        date: panchang.date,
+        dayOfWeek: panchang.dayOfWeek,
+        tithi: panchang.tithi,
+        nakshatra: panchang.nakshatra,
+        rulingPlanet: dayInfo.planet,
+        luckyNumber,
+        mulank,
+        luckyColor: dayInfo.color,
+        luckyColorHex: dayInfo.hex,
+        luckyDirection: dayInfo.dir,
+        bestTime,
+        mantra: dayInfo.mantra,
+        mantraHindi: dayInfo.hi,
+        affirmation,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getLiveHoraAndChoghadiya,
   getShubhMuhurat,
@@ -750,4 +977,15 @@ module.exports = {
   interpretDream,
   analyzeFaceReading,
   getMoleology,
+  getGocharAndSadeSati,
+  getRetrogradeAndEclipse,
+  getDishaShool,
+  getPanchakAndBhadra,
+  getPrashnaKundli,
+  getGemstoneRudraksha,
+  getVratUpvas,
+  getIshtaDevta,
+  getTimingHeatmap,
+  analyzeSignatureReading,
+  getDailyLuckyCard,
 };
