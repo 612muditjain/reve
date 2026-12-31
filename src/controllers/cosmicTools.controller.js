@@ -15,6 +15,13 @@ const {
   getIshtaDevtaData,
   getTimingHeatmapData,
 } = require('../services/modules/cosmicPhase2.module');
+const {
+  getMuhuratDirectionsData,
+  MUHURAT_PURPOSES,
+  DYNAMIC_MANTRAS,
+  DYNAMIC_EBOOKS,
+  DYNAMIC_MUSIC_TRACKS,
+} = require('../services/modules/shreeDynamic.module');
 
 const HORA_SEQUENCE = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
 const DAY_START_PLANET = {
@@ -280,6 +287,7 @@ async function getShubhMuhurat(req, res, next) {
         year,
         month,
         totalFound: candidates.length,
+        purposes: MUHURAT_PURPOSES,
         muhurats: top12,
       },
     });
@@ -663,51 +671,6 @@ async function callGeminiText(prompt, imageBase64 = null) {
   return null;
 }
 
-// 6. Swapna Shastra (Dream Interpreter)
-async function interpretDream(req, res, next) {
-  try {
-    const { dreamText, name, language } = req.body || {};
-    if (!dreamText || !dreamText.trim()) {
-      return res.status(400).json({ success: false, message: 'Please describe your dream.' });
-    }
-
-    const isHindi = (language || 'en').toLowerCase() === 'hi';
-    const panchang = getTodayPanchang({ date: new Date() });
-    const prompt = isHindi
-      ? `आप एक वैदिक स्वप्न शास्त्र विद्वान हैं। आज के नक्षत्र (${panchang.nakshatra}, ${panchang.tithi}) के आधार पर ${name || 'साधक'} के इस सपने का अर्थ पूरी तरह शुद्ध हिंदी में बताएं:
-सपना: "${dreamText}"
-कृपया 3 बिंदुओं में उत्तर दें:
-1. शुभ / अशुभ संकेत
-2. स्वप्न फल व अर्थ
-3. सरल प्रातःकालीन उपाय`
-      : `You are a Vedic Swapna Shastra scholar. Interpret this dream for ${name || 'the seeker'} based on traditional Indian Swapna Shastra and today's Nakshatra (${panchang.nakshatra}, ${panchang.tithi}).
-Dream: "${dreamText}"
-Reply clearly in 3 short sections:
-1. Shubh / Ashubh Indication
-2. Symbolic Meaning (Swapna Phal)
-3. Simple Morning Remedy`;
-
-    const aiText = await callGeminiText(prompt);
-    const interpretation =
-      aiText ||
-      (isHindi
-        ? `1. **शुभ / अशुभ संकेत:** ${panchang.nakshatra} नक्षत्र के प्रभाव में यह सपना मानसिक शुद्धि और आने वाले सकारात्मक बदलाव का संकेत है।\n\n2. **स्वप्न फल:** निद्रा में स्पष्ट दृश्य दिखना अंतर्ज्ञान के जाग्रत होने और अगले 3 दिनों में महत्वपूर्ण निर्णय का सूचक है।\n\n3. **सरल उपाय:** प्रातः शांत मन से उठकर इष्ट देव का स्मरण करें, सूर्य देव को जल अर्पित करें और नकारात्मक स्वप्न किसी से साझा न करें।`
-        : `1. **Indication:** Your dream reflects active subconscious cleansing under ${panchang.nakshatra} Nakshatra.\n\n2. **Swapna Phal:** Seeing vivid symbols in sleep indicates upcoming mental clarity and transition. Pay attention to intuition over the next 3 days.\n\n3. **Morning Remedy:** Wake up calmly, remember your Ishta Devta, offer water to the Sun, and avoid sharing negative dreams until midday.`);
-
-    res.json({
-      success: true,
-      data: {
-        dreamText,
-        nakshatra: panchang.nakshatra,
-        tithi: panchang.tithi,
-        interpretation,
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
 // 7. Samudrika Shastra (Face Reading) & Til Vichar (Moleology)
 const MOLEOLOGY_LIST = [
   { bodyPart: 'Forehead (Center)', hindi: 'माथे के बीच में तिल', meaning: 'Wisdom, spiritual leadership & sharp intellect.', auspicious: true },
@@ -969,12 +932,71 @@ function getDailyLuckyCard(req, res, next) {
   }
 }
 
+// --- Shree Dynamic Endpoints ---
+function getMuhuratDirections(req, res, next) {
+  try {
+    const data = getMuhuratDirectionsData(req.query || {});
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+function getMantras(req, res) {
+  res.json({ success: true, count: DYNAMIC_MANTRAS.length, data: DYNAMIC_MANTRAS });
+}
+
+function getEbooks(req, res) {
+  const includeFull = req.query?.full === 'true';
+  if (includeFull) {
+    return res.json({ success: true, count: DYNAMIC_EBOOKS.length, data: DYNAMIC_EBOOKS });
+  }
+  const catalog = DYNAMIC_EBOOKS.map((b) => {
+    const byteLen = Buffer.byteLength(JSON.stringify(b), 'utf8');
+    return {
+      id: b.id,
+      title: b.title,
+      titleHi: b.titleHi,
+      author: b.author,
+      category: b.category,
+      description: b.description,
+      descriptionHi: b.descriptionHi,
+      accentHex: b.accentHex,
+      chapterCount: (b.chapters || []).length,
+      quizCount: (b.quizzes || []).length,
+      sizeKb: Math.max(1, Math.round(byteLen / 1024)),
+    };
+  });
+  res.json({ success: true, count: catalog.length, data: catalog });
+}
+
+function getEbookById(req, res) {
+  const id = String(req.params.bookId || '').trim();
+  const book = DYNAMIC_EBOOKS.find((b) => b.id === id);
+  if (!book) {
+    return res.status(404).json({ success: false, message: `E-Book not found: ${id}` });
+  }
+  const byteLen = Buffer.byteLength(JSON.stringify(book), 'utf8');
+  res.json({
+    success: true,
+    data: {
+      ...book,
+      chapterCount: (book.chapters || []).length,
+      quizCount: (book.quizzes || []).length,
+      sizeKb: Math.max(1, Math.round(byteLen / 1024)),
+    },
+  });
+}
+
+function getMusicTracks(req, res) {
+  res.json({ success: true, count: DYNAMIC_MUSIC_TRACKS.length, data: DYNAMIC_MUSIC_TRACKS });
+}
+
 module.exports = {
   getLiveHoraAndChoghadiya,
   getShubhMuhurat,
   getBabyNames,
   getVastuDirections,
-  interpretDream,
   analyzeFaceReading,
   getMoleology,
   getGocharAndSadeSati,
@@ -988,4 +1010,9 @@ module.exports = {
   getTimingHeatmap,
   analyzeSignatureReading,
   getDailyLuckyCard,
+  getMuhuratDirections,
+  getMantras,
+  getEbooks,
+  getEbookById,
+  getMusicTracks,
 };

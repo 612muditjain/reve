@@ -7,6 +7,7 @@ const {
   getMonthlyCalendarController,
   getSankrantisController,
   getFestivalsController,
+  getHolidaysController,
 } = require('../controllers/panchang.controller');
 const { optionalProtect } = require('../middleware/auth.middleware');
 
@@ -21,5 +22,6 @@ router.get('/day', optionalProtect, getDayPanchang);
 router.get('/calendar', optionalProtect, getMonthlyCalendarController);
 router.get('/sankranti', optionalProtect, getSankrantisController);
 router.get('/festivals', optionalProtect, getFestivalsController);
+router.get('/holidays', optionalProtect, getHolidaysController);
 
 module.exports = router;

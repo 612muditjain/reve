@@ -8,6 +8,7 @@ const {
   getSankrantis,
 } = require('../services/panchang.service');
 const { resolveTimezoneOffset } = require('../utils/timezone.util');
+const { getAllIndiaHolidays } = require('../services/modules/shreeDynamic.module');
 
 // ─── OpenStreetMap Nominatim Helpers (Pure Dynamic Geocoding) ───────────────
 async function fetchCoordinatesFromOSM(placeStr) {
@@ -278,10 +279,28 @@ const getFestivalsController = async (req, res, next) => {
   }
 };
 
+// @desc Get Dynamic Upcoming All-India Holidays & Major Festivals for ANY Year
+// @route GET /api/v1/panchang/holidays
+const getHolidaysController = async (req, res, next) => {
+  try {
+    const locationOptions = await extractLocationOptions(req);
+    const year = req.query?.year ? parseInt(req.query.year, 10) : new Date().getFullYear();
+    const includePast = req.query?.includePast === 'true';
+    const data = getAllIndiaHolidays(year, { ...locationOptions, includePast });
+    res.json({
+      success: true,
+      ...data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getPanchang,
   getDayPanchang,
   getMonthlyCalendarController,
   getSankrantisController,
   getFestivalsController,
+  getHolidaysController,
 };
